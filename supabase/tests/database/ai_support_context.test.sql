@@ -1,0 +1,12 @@
+begin;
+select plan(8);
+select has_table('public','ai_help_articles','official help persisted');
+select ok((select relrowsecurity from pg_class where oid='public.ai_help_articles'::regclass),'help has RLS');
+select ok(not has_table_privilege('authenticated','public.ai_help_articles','UPDATE'),'browser cannot publish help');
+select ok(not has_function_privilege('authenticated','public.ai_save_help_article(uuid,jsonb)','EXECUTE'),'help changes through admin boundary');
+select ok(not has_function_privilege('authenticated','public.ai_support_context(uuid,boolean,text[])','EXECUTE'),'cannot choose a context identity');
+select ok(not has_function_privilege('authenticated','public.ai_recommendation_candidates(uuid,uuid[],boolean)','EXECUTE'),'cannot choose recommendation identity');
+select ok(not has_function_privilege('authenticated','public.ai_search_material_content_worker(uuid,uuid,extensions.vector,integer)','EXECUTE'),'material worker identity private');
+select ok(has_function_privilege('authenticated','public.ai_search_material_content(uuid,extensions.vector,integer)','EXECUTE'),'own material search uses current flag and RLS');
+select * from finish();
+rollback;

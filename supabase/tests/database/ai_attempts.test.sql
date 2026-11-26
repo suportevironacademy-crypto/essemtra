@@ -1,0 +1,18 @@
+begin;
+select plan(14);
+select has_table('public','assessment_attempts','canonical attempts exist');
+select has_index('public','assessment_attempts','assessment_one_active_attempt','one active attempt per student/version');
+select has_index('public','assessment_attempts','assessment_expiring_attempts','bounded expiry sweep uses index');
+select ok(not has_table_privilege('authenticated','public.assessment_attempts','UPDATE'),'browser cannot choose deadline or score');
+select ok(not has_function_privilege('authenticated','public.assessment_start_attempt(uuid,uuid)','EXECUTE'),'browser cannot impersonate start actor');
+select ok(not has_function_privilege('authenticated','public.assessment_save_answers(uuid,uuid,integer,jsonb)','EXECUTE'),'autosave requires strict backend boundary');
+select ok(not has_function_privilege('authenticated','public.assessment_close_expired(uuid)','EXECUTE'),'system deadline operation is private');
+select ok(not has_function_privilege('anon','public.assessment_close_expired_batch(integer)','EXECUTE'),'anonymous sweep denied');
+select ok(not has_table_privilege('authenticated','private.assessment_deadline_dispatches','SELECT'),'workflow leases are private');
+select ok(exists(select 1 from pg_extension where extname='pg_cron'),'SQL deadline fallback installed');
+select ok(exists(select 1 from cron.job where jobname='vyron-assessment-deadlines' and active and schedule='* * * * *'),'deadline sweep scheduled independently of AI');
+select ok(not has_function_privilege('authenticated','public.assessment_deadline_state(uuid)','EXECUTE'),'cannot query another user deadline state');
+select ok(not has_function_privilege('authenticated','public.academy_save_legacy_attempt(uuid,text,integer,jsonb,boolean)','EXECUTE'),'legacy sequence adapter is internal only');
+select ok(not has_function_privilege('authenticated','public.academy_write_legacy_attempt(uuid,text,uuid,jsonb,boolean)','EXECUTE'),'legacy actor boundary is internal only');
+select * from finish();
+rollback;

@@ -1,0 +1,98 @@
+:root {
+  --login-black: oklch(0.08 0 0);
+  --login-glass: oklch(0.1 0 0 / 0.87);
+  --login-field: oklch(0.22 0 0 / 0.84);
+  --login-line: oklch(0.65 0 0 / 0.38);
+  --login-red: oklch(0.63 0.29 27);
+  --login-red-end: oklch(0.59 0.27 27);
+  --login-shadow: 0 22px 70px oklch(0 0 0 / 0.5);
+}
+.vyron-auth { position: relative; isolation: isolate; min-height: 100dvh; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 7%; padding: 36px 3.2% 36px 11.8%; background: var(--login-black); color: var(--foreground); }
+.vyron-auth-background { position: absolute; inset: 0; z-index: -3; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.vyron-auth-shade { position: absolute; inset: 0; z-index: -2; background: linear-gradient(90deg, oklch(0 0 0 / .25), transparent 48%, oklch(0 0 0 / .1)); }
+.vyron-auth-brand { align-self: start; margin-top: 16px; max-width: 450px; text-shadow: 0 2px 12px var(--login-black); }
+.vyron-auth-brand-logo { width: 350px; max-width: 85%; height: auto; margin: 0 auto 13px; }
+.vyron-auth-motto { display: flex; align-items: center; justify-content: space-between; gap: 9px; padding-top: 15px; border-top: 1px solid var(--login-red); font-size: 10px; letter-spacing: 3px; white-space: nowrap; }
+.vyron-auth-brand h1 { font-family: var(--font-display); font-weight: 800; font-size: 50px; line-height: 1.03; margin-top: 38px; letter-spacing: 0; }
+.vyron-auth-brand h1 strong { color: var(--login-red); font-weight: 800; }
+.vyron-auth-brand > p { font-size: 14px; line-height: 1.6; letter-spacing: 3px; margin-top: 12px; }
+.vyron-auth-panel { width: 100%; max-width: 524px; justify-self: end; padding: 28px 34px 26px; border: 1px solid var(--login-line); border-radius: 24px; background: var(--login-glass); box-shadow: var(--login-shadow); backdrop-filter: blur(16px); }
+.vyron-auth-form-logo { display: block; width: 225px; max-width: 65%; height: auto; margin: 0 auto 21px; }
+.vyron-auth-panel h2 { font-size: 34px; line-height: 1.2; font-weight: 800; letter-spacing: 0; }
+.vyron-auth-intro { color: var(--muted-foreground); font-size: 15px; line-height: 1.5; margin-top: 9px; margin-bottom: 23px; }
+.vyron-auth-form { display: grid; gap: 13px; }
+.vyron-auth-field { height: 51px; display: flex; align-items: center; gap: 16px; border: 1px solid var(--login-line); border-radius: 12px; background: var(--login-field); padding: 0 16px; color: var(--muted-foreground); }
+.vyron-auth-field:focus-within { border-color: var(--login-red); outline: 2px solid oklch(0.63 0.29 27 / .15); }
+.vyron-auth-field > svg { width: 21px; height: 21px; flex-shrink: 0; stroke-width: 1.6; }
+.vyron-auth-field input { min-width: 0; width: 100%; background: transparent; outline: none; font-size: 14px; color: var(--foreground); }
+.vyron-auth-field input::placeholder { color: var(--muted-foreground); opacity: .8; }
+.vyron-auth-field button { flex-shrink: 0; width: 26px; height: 34px; padding: 0; color: var(--muted-foreground); }
+.vyron-auth-options { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; margin: 0 0 6px; }
+.vyron-auth-options label { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.vyron-auth-options input { appearance: none; width: 16px; height: 16px; border: 1px solid var(--muted-foreground); border-radius: 3px; background: transparent; cursor: pointer; }
+.vyron-auth-options input:checked { background: var(--login-red); border-color: var(--login-red); box-shadow: inset 0 0 0 3px var(--login-black); }
+.vyron-auth-options button { padding: 0; height: 30px; color: var(--login-red); font-size: 12px; text-decoration: underline; }
+.vyron-auth-submit { width: 100%; height: 52px; border-radius: 14px; font-size: 16px; font-weight: 700; color: var(--primary-foreground); background: linear-gradient(100deg, var(--login-red),var(--login-red-end)); gap: 18px; }
+.vyron-auth-submit:hover { filter: brightness(1.12); background: var(--login-red); }
+.vyron-auth-submit svg { width: 23px; height: 23px; }
+.vyron-auth-divider { display: flex; align-items: center; gap: 18px; font-size: 12px; margin: 17px 0 14px; }
+.vyron-auth-divider span { height: 1px; flex: 1; background: var(--login-line); }
+.vyron-auth-secondary { width: 100%; height: 44px; border-radius: 12px; background: transparent; color: var(--foreground); border-color: var(--foreground); font-size: 14px; font-weight: 700; }
+.vyron-auth-back { width: 100%; margin-top: 12px; color: var(--muted-foreground); }
+.vyron-auth-trust { display: flex; justify-content: space-between; gap: 10px; margin-top: 24px; }
+.vyron-auth-trust > div { display: flex; align-items: center; gap: 9px; }
+.vyron-auth-trust svg { width: 34px; height: 34px; border-radius: 50%; padding: 7px; background: var(--login-field); color: var(--muted-foreground); flex-shrink: 0; }
+.vyron-auth-trust span { color: var(--muted-foreground); font-size: 9px; line-height: 1.5; }
+.vyron-auth-error, .vyron-auth-notice { font-size: 12px; line-height: 1.5; }
+.vyron-auth-error { color: var(--login-red); }
+.vyron-auth-notice { color: var(--foreground); }
+@media (min-width: 1600px) { .vyron-auth { padding-left: 13%; padding-right: 8%; } }
+@media (max-width: 1050px) {
+  .vyron-auth { padding: 28px 4%; gap: 5%; }
+  .vyron-auth-brand h1 { font-size: 40px; }
+  .vyron-auth-motto { font-size: 8px; letter-spacing: 1px; }
+  .vyron-auth-panel { padding: 26px; }
+  .vyron-auth-panel h2 { font-size: 28px; }
+}
+@media (max-width: 720px) {
+  .vyron-auth { grid-template-columns: 1fr; padding: 24px 16px; gap: 0; }
+  .vyron-auth-brand { display: none; }
+  .vyron-auth-background { object-position: 32% center; }
+  .vyron-auth-shade { background: oklch(0 0 0 / .4); }
+  .vyron-auth-panel { justify-self: center; max-width: 470px; padding: 24px; border-radius: 22px; }
+  .vyron-auth-form-logo { width: 210px; margin-bottom: 19px; }
+  .vyron-auth-panel h2 { font-size: 28px; }
+  .vyron-auth-intro { font-size: 14px; }
+  .vyron-auth-field input { font-size: 16px; }
+  .vyron-auth-trust { gap: 5px; }
+  .vyron-auth-trust > div { gap: 5px; }
+  .vyron-auth-trust svg { width: 27px; height: 27px; padding: 6px; }
+  .vyron-auth-trust span { font-size: 8px; }
+}
+@media (max-width: 360px) { .vyron-auth-panel { padding: 22px 17px; } .vyron-auth-options { gap: 5px; font-size: 11px; } .vyron-auth-options button { font-size: 11px; } }/* Reference match */
+.vyron-auth-panel { border: 1.5px solid oklch(0.5 0.2 27 / .75); border-radius: 34px; background: radial-gradient(120% 70% at 0% 75%, oklch(0.35 0.16 27 / .55), transparent 45%), radial-gradient(90% 60% at 100% 10%, oklch(0.32 0.14 27 / .45), transparent 50%), oklch(0.07 0 0 / .94); box-shadow: 0 0 40px oklch(0.55 0.25 27 / .35), inset 0 0 30px oklch(0.55 0.25 27 / .18), var(--login-shadow); }
+.vyron-auth-panel h2 { font-size: 40px; }
+.vyron-auth-field { height: 56px; border-radius: 14px; }
+.vyron-auth-submit { height: 58px; border-radius: 16px; font-size: 19px; }
+.vyron-auth-secondary { height: 50px; border-radius: 14px; font-size: 16px; }
+.vyron-auth-trust > div + div { border-left: 1px solid var(--login-line); padding-left: 12px; }
+.vyron-auth-brand { max-width: 480px; }
+.vyron-auth-brand-logo { width: 420px; max-width: 92%; }
+.vyron-auth-motto { border-top-width: 3px; padding-top: 22px; font-size: 11px; letter-spacing: 4px; font-weight: 600; }
+.vyron-auth-brand h1 { font-size: 78px; font-weight: 900; line-height: .98; margin-top: 30px; }
+.vyron-auth-brand > p { font-size: 18px; letter-spacing: 5px; font-weight: 600; margin-top: 22px; }
+@media (max-width: 1250px) { .vyron-auth-brand h1 { font-size: 58px; } .vyron-auth-brand > p { font-size: 14px; letter-spacing: 3px; } }
+@media (max-width: 1050px) { .vyron-auth-brand h1 { font-size: 44px; } .vyron-auth-panel h2 { font-size: 30px; } }
+@media (max-width: 720px) { .vyron-auth-panel { border-radius: 26px; } .vyron-auth-panel h2 { font-size: 28px; } }
+/* Exact position match */
+.vyron-auth { display: block; padding: 0; }
+.vyron-auth-brand { position: absolute; left: 11.5%; top: 4%; width: 32%; max-width: none; margin: 0; }
+.vyron-auth-brand-art { width: 100%; height: auto; display: block; }
+.vyron-auth-panel { position: absolute; left: 58.6%; right: 3.2%; top: 4.8%; max-width: none; width: auto; padding: 2.2% 2.8%; }
+.vyron-auth-form-logo { width: 240px; max-width: 60%; margin-bottom: 18px; }
+@media (max-width: 1050px) { .vyron-auth-brand { left: 3%; width: 38%; } .vyron-auth-panel { left: 46%; } }
+@media (max-width: 720px) {
+  .vyron-auth { display: grid; place-items: center; padding: 24px 16px; }
+  .vyron-auth-brand { display: none; }
+  .vyron-auth-panel { position: relative; left: auto; right: auto; top: auto; width: 100%; max-width: 470px; padding: 24px; }
+}

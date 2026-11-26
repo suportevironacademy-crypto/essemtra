@@ -1,0 +1,18 @@
+begin;
+select plan(14);
+select ok(not has_function_privilege('anon','public.ai_read_provider_secret(text,bigint)','EXECUTE'),'anonymous secret read denied');
+select ok(not has_function_privilege('authenticated','public.ai_read_provider_secret(text,bigint)','EXECUTE'),'browser secret read denied');
+select ok(not has_function_privilege('anon','public.ai_change_provider_secret(uuid,text,text)','EXECUTE'),'anonymous secret changes denied');
+select ok(not has_function_privilege('authenticated','public.ai_change_provider_secret(uuid,text,text)','EXECUTE'),'browser secret changes denied');
+select ok(not has_function_privilege('anon','public.ai_internal_configuration(bigint)','EXECUTE'),'anonymous internal configuration denied');
+select ok(not has_function_privilege('authenticated','public.ai_internal_configuration(bigint)','EXECUTE'),'browser internal references denied');
+select ok(not has_function_privilege('anon','public.ai_save_configuration(uuid,bigint,jsonb)','EXECUTE'),'anonymous configuration changes denied');
+select ok(not has_function_privilege('authenticated','public.ai_save_configuration(uuid,bigint,jsonb)','EXECUTE'),'browser configuration changes require backend');
+select ok(not has_function_privilege('anon','public.ai_record_connection(uuid,bigint,jsonb)','EXECUTE'),'anonymous cannot forge a connection');
+select ok(not has_function_privilege('authenticated','public.ai_record_connection(uuid,bigint,jsonb)','EXECUTE'),'browser cannot forge a connection');
+select ok(not has_table_privilege('anon','public.ai_configurations','SELECT'),'anonymous configuration reads denied');
+select ok(not has_table_privilege('authenticated','public.ai_configurations','UPDATE'),'configuration history cannot be edited from browser');
+select ok(not has_table_privilege('authenticated','vault.secrets','SELECT'),'encrypted credentials are restricted');
+select ok(not has_table_privilege('authenticated','vault.decrypted_secrets','SELECT'),'decrypted credentials are restricted');
+select * from finish();
+rollback;

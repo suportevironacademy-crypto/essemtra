@@ -1,0 +1,14 @@
+begin;
+select plan(10);
+select ok((select relrowsecurity from pg_class where oid='public.ai_notifications'::regclass),'notifications enforce RLS');
+select ok(not has_table_privilege('anon','public.ai_notifications','SELECT'),'anonymous cannot read notifications');
+select ok(has_table_privilege('authenticated','public.ai_notifications','SELECT'),'own current notifications may be read');
+select ok(not has_table_privilege('authenticated','public.ai_notifications','INSERT'),'browser cannot fabricate a notification');
+select ok(not has_table_privilege('authenticated','public.ai_notifications','UPDATE'),'read confirmation cannot change recipient or source');
+select ok(not has_table_privilege('authenticated','public.ai_notifications','DELETE'),'browser cannot delete notifications');
+select ok(not has_function_privilege('anon','public.ai_list_activity(uuid,integer,jsonb)','EXECUTE'),'feed requires authenticated identity');
+select ok(not has_function_privilege('anon','public.ai_mark_notification_read(uuid,uuid)','EXECUTE'),'read confirmation requires identity');
+select ok(not has_function_privilege('authenticated','private.ai_notify_job()','EXECUTE'),'terminal notifications originate in committed database status');
+select ok(not has_function_privilege('authenticated','private.ai_notify_review()','EXECUTE'),'result notification originates in human grade review');
+select * from finish();
+rollback;

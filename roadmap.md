@@ -1,0 +1,9 @@
+- [x] Match the requested login image with account creation, profiles and password recovery.
+- [x] Secure platform access and ownership for signed-in accounts; verify public login screens and signed-out access boundaries.
+- [ ] Verify successful sign-in, sign-out and account-owned mutations with a real account. Blocker: external unmanaged Supabase has no test session available.
+- [x] Adapt shared navigation, controls and tables for smartphones.
+- [x] Adapt student home and dense teacher/admin screens without changing desktop proportions.
+- [x] Check mobile navigation, content and overflow across all platform pages.
+- [x] Centralize teacher composition, digital preview, manual and AI adjustments, drafts and publication settings.
+- [x] Unify student assessment listing, answering, deadlines, attempts and submission results.
+- [x] Verify editing, publishing and student completion on desktop and smartphone.- [x] Persist students, rooms, bookings, assessments and attempts in the connected Supabase database via server functions.

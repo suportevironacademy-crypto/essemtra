@@ -1,0 +1,14 @@
+begin;
+select plan(10);
+select has_table('public','ai_domain_events','transactional event outbox');
+select ok((select relrowsecurity from pg_class where oid='public.ai_domain_events'::regclass),'event scope has RLS');
+select ok(not has_table_privilege('authenticated','public.ai_domain_events','INSERT'),'browser cannot fabricate event');
+select ok(not has_column_privilege('authenticated','public.ai_domain_events','execution_token','SELECT'),'worker lease is private');
+select ok(not has_column_privilege('authenticated','public.ai_domain_events','dispatch_token','SELECT'),'dispatch lease is private');
+select ok(not has_function_privilege('authenticated','public.ai_claim_domain_event(uuid)','EXECUTE'),'worker claim service only');
+select ok(not has_function_privilege('authenticated','public.ai_finish_domain_event(uuid,uuid,text,text,text)','EXECUTE'),'event result requires lease');
+select ok(has_function_privilege('authenticated','public.academy_transition_lesson(uuid,uuid,integer,text)','EXECUTE'),'protected role/CAS lesson transition');
+select has_trigger('public','academy_lesson_versions','ai_outbox_lesson_version','direct catalog RPC captures source version');
+select has_trigger('public','assessment_attempts','ai_outbox_attempt_submission','submission event commits with delivery');
+select * from finish();
+rollback;

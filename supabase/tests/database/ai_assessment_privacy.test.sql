@@ -1,0 +1,12 @@
+begin;
+select plan(8);
+select has_table('public','assessment_student_versions','public versions exist');
+select has_table('public','assessment_recipients','UUID recipients exist');
+select ok(not has_table_privilege('authenticated','public.assessment_student_versions','INSERT'),'students cannot forge public versions');
+select ok(not has_table_privilege('authenticated','public.assessment_recipients','INSERT'),'students cannot assign themselves');
+select ok(not has_table_privilege('authenticated','public.assessments','UPDATE'),'immutable legacy documents require domain RPC');
+select ok(not has_table_privilege('authenticated','public.attempts','UPDATE'),'browser cannot set its grade');
+select ok(not has_function_privilege('anon','public.academy_save_legacy_attempt(uuid,text,integer,jsonb,boolean)','EXECUTE'),'anonymous attempts denied');
+select ok(not has_function_privilege('anon','public.academy_review_legacy_attempt(uuid,text,uuid,integer,numeric,text)','EXECUTE'),'anonymous release denied');
+select * from finish();
+rollback;

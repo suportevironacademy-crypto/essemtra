@@ -1,0 +1,13 @@
+begin;
+select plan(9);
+select has_table('public','ai_conversations','conversations persist');
+select has_table('public','ai_messages','messages persist');
+select ok((select relrowsecurity from pg_class where oid='public.ai_messages'::regclass),'messages use RLS');
+select ok(not has_column_privilege('authenticated','public.ai_messages','content','SELECT'),'private historical content requires fresh backend validation');
+select ok(not has_table_privilege('authenticated','public.ai_messages','INSERT'),'browser cannot impersonate assistant');
+select ok(to_regprocedure('public.ai_append_support_message(uuid,uuid,text,text)') is null and not has_function_privilege('authenticated','public.ai_enqueue_support_message(uuid,uuid,text,text,bigint)','EXECUTE'),'cannot bypass atomic message and job persistence');
+select ok(not has_function_privilege('authenticated','public.ai_persist_support_answer(uuid,uuid,uuid,uuid,uuid,jsonb)','EXECUTE'),'only current worker lease can persist answer');
+select has_index('public','ai_messages','ai_message_one_reply','one response per target');
+select ok(not has_table_privilege('anon','public.ai_conversations','SELECT'),'anonymous conversation denied');
+select * from finish();
+rollback;

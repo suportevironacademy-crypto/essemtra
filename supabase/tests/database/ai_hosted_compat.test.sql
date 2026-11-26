@@ -1,0 +1,12 @@
+begin;
+select plan(8);
+select ok(not has_table_privilege('authenticated','public.academy_subscriptions','UPDATE'),'student cannot activate or extend a subscription');
+select ok(not has_table_privilege('authenticated','public.academy_checkout_requests','UPDATE'),'student cannot mark a payment paid');
+select ok(not has_function_privilege('authenticated','public.academy_save_legacy(uuid,jsonb)','EXECUTE'),'legacy authoring uses the authenticated backend boundary');
+select ok(not has_function_privilege('authenticated','public.academy_remove_legacy(uuid,text)','EXECUTE'),'legacy deletion uses the authenticated backend boundary');
+select ok(not has_function_privilege('authenticated','private.academy_save_legacy(uuid,jsonb)','EXECUTE'),'legacy internal authoring cannot bypass admin checks');
+select ok(not has_function_privilege('authenticated','private.academy_remove_legacy(uuid,text)','EXECUTE'),'legacy internal deletion cannot bypass admin checks');
+select ok(not has_function_privilege('authenticated','private.ai_support_context(uuid,boolean,text[])','EXECUTE'),'context implementation cannot choose an arbitrary identity');
+select ok((select relrowsecurity from pg_class where oid='public.academy_subscriptions'::regclass),'official subscription has RLS');
+select * from finish();
+rollback;

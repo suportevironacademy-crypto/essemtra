@@ -1,0 +1,29 @@
+-- ============================================================================
+-- ESSENTRA — INSTRUÇÕES DE APLICAÇÃO DA MIGRATION
+-- ============================================================================
+-- Copie e cole o conteúdo de 20261124120000_essentra_schema.sql
+-- no SQL Editor do Supabase (painel web) do seu projeto.
+--
+-- A migration é segura (IF NOT EXISTS + RLS) e reversível (DROP TABLE
+-- public.essentra_* se quiser desfazer).
+--
+-- Depois de aplicar, rode:
+--   npx supabase gen types typescript --linked > src/integrations/supabase/types.ts
+-- para atualizar os tipos locais e remover os casts genéricos.
+--
+-- A migration já contém:
+-- - Tabelas: essentra_diary_entries, essentra_journey_days,
+--   essentra_journey_activity_completions, essentra_personal_history,
+--   essentra_community_posts/comments/likes/reports, essentra_ai_knowledge_base,
+--   essentra_ai_settings, essentra_eva_conversations/messages,
+--   essentra_notifications, essentra_live_class_reminders,
+--   essentra_platform_settings, essentra_subscription_plans/subscriptions/payments,
+--   essentra_audit_logs, essentra_lesson_notes/comments,
+--   essentra_emotional_assessments/responses
+-- - RLS por user_id + roles (admin/professor)
+-- - Índices e triggers de updated_at
+-- - Seed de platform_settings (video_completion_threshold = 0.9)
+--
+-- Após aplicar a migration, a plataforma ESSENTRA grava dados reais nas
+-- tabelas novas e o código deixa de depender dos casts.
+-- ============================================================================

@@ -1,0 +1,18 @@
+begin;
+select plan(14);
+select ok(to_regprocedure('public.assessment_save_generated(uuid,uuid,uuid,integer,jsonb)') is null,'unfenced generation RPC removed');
+select ok(to_regprocedure('public.assessment_begin_analysis(uuid,uuid,uuid,jsonb)') is null,'unfenced proposal RPC removed');
+select ok(to_regprocedure('public.assessment_save_analysis_item(uuid,uuid,uuid,jsonb)') is null,'unfenced item RPC removed');
+select ok(to_regprocedure('public.assessment_complete_analysis(uuid,uuid,uuid)') is null,'unfenced completion RPC removed');
+select ok(not has_function_privilege('authenticated','public.ai_assert_job_execution(uuid,uuid,uuid,boolean)','EXECUTE'),'execution authority service only');
+select ok(not has_function_privilege('authenticated','public.ai_bind_usage_execution(uuid,uuid,uuid,uuid)','EXECUTE'),'cannot bind arbitrary worker token');
+select ok(not has_function_privilege('authenticated','public.ai_cancel_unfinished_job(uuid,uuid,text)','EXECUTE'),'cancellation through authenticated owner boundary');
+select ok(not has_function_privilege('authenticated','public.ai_recover_interrupted_usage(uuid)','EXECUTE'),'unknown consumption recovery private');
+select ok(not has_column_privilege('authenticated','public.ai_usage_reservations','execution_token','SELECT'),'raw admin browser cannot read worker token');
+select ok(not has_function_privilege('authenticated','private.assessment_save_generated(uuid,uuid,uuid,integer,jsonb)','EXECUTE'),'internal implementation unavailable to browser');
+select ok(to_regprocedure('public.academy_material_extract_state(uuid,uuid,uuid,integer,text,jsonb,text)') is null,'unfenced extraction RPC removed');
+select ok(not has_function_privilege('authenticated','public.academy_material_extract_state(uuid,uuid,uuid,integer,uuid,text,jsonb,text)','EXECUTE'),'fenced extraction service only');
+select ok(not has_function_privilege('authenticated','private.academy_material_extract_state(uuid,uuid,uuid,integer,text,jsonb,text)','EXECUTE'),'old extraction body unavailable to browser');
+select ok(not has_function_privilege('authenticated','public.ai_authorized_content_indexes(uuid,uuid,integer)','EXECUTE'),'delegated index discovery service only');
+select * from finish();
+rollback;

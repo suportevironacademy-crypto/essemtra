@@ -1,0 +1,13 @@
+begin;
+select plan(9);
+select has_table('public','ai_support_tickets','tickets persisted');
+select has_table('public','ai_ticket_replies','platform replies persisted');
+select ok((select relrowsecurity from pg_class where oid='public.ai_support_tickets'::regclass),'ticket RLS');
+select ok(not has_column_privilege('authenticated','public.ai_support_tickets','shared_messages','SELECT'),'snapshot available only through authorized boundary');
+select ok(not has_column_privilege('authenticated','public.ai_support_tickets','request_fingerprint','SELECT'),'private confirmation fingerprint');
+select ok(not has_table_privilege('authenticated','public.ai_support_tickets','INSERT'),'no raw browser ticket creation');
+select ok(not has_function_privilege('authenticated','public.ai_create_support_ticket(uuid,jsonb,jsonb)','EXECUTE'),'cannot impersonate another requester');
+select ok(not has_function_privilege('authenticated','public.ai_update_support_ticket(uuid,uuid,integer,text,text)','EXECUTE'),'admin changes through session boundary');
+select ok(not has_table_privilege('authenticated','public.ai_ticket_replies','INSERT'),'cannot impersonate support reply');
+select * from finish();
+rollback;

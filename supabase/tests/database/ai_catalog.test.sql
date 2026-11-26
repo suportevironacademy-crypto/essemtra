@@ -1,0 +1,14 @@
+begin;
+select plan(7);
+select ok(not has_function_privilege('anon','public.academy_save_catalog(uuid,text,jsonb,integer)','EXECUTE'), 'anonymous writes denied');
+select ok(not has_table_privilege('authenticated','public.user_roles','INSERT'), 'protected roles cannot be inserted directly');
+select ok(not has_table_privilege('authenticated','public.user_roles','DELETE'), 'protected roles cannot be deleted directly');
+select ok(not has_table_privilege('authenticated','public.academy_lesson_progress','INSERT'), 'completion requires the bounded RPC');
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000001","role":"authenticated"}',true);
+select throws_ok($$select public.academy_set_teacher('10000000-0000-4000-8000-000000000005','10000000-0000-4000-8000-000000000001',true)$$,'P0001','UNAUTHORIZED','cannot pass an admin UUID as actor');
+select throws_ok($$select public.academy_set_teacher('10000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001',true)$$,'P0001','FORBIDDEN','student cannot grant its own teacher role');
+select throws_ok($$select public.academy_people('10000000-0000-4000-8000-000000000001','aluno')$$,'P0001','FORBIDDEN','student cannot enumerate people');
+reset role;
+select * from finish();
+rollback;

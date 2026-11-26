@@ -1,0 +1,17 @@
+begin;
+select plan(13);
+select ok(not has_function_privilege('authenticated','public.ai_enqueue_job(uuid,jsonb,bigint)','EXECUTE'),'job creation requires validated backend');
+select ok(not has_function_privilege('anon','public.ai_enqueue_job(uuid,jsonb,bigint)','EXECUTE'),'anonymous enqueue denied');
+select ok(not has_function_privilege('authenticated','public.ai_claim_job(uuid)','EXECUTE'),'browser cannot claim payloads');
+select ok(not has_function_privilege('anon','public.ai_claim_job(uuid)','EXECUTE'),'anonymous payload access denied');
+select ok(not has_function_privilege('authenticated','public.ai_finish_job(uuid,uuid,text,text,boolean)','EXECUTE'),'browser cannot forge results');
+select ok(not has_function_privilege('authenticated','public.ai_claim_dispatch(uuid)','EXECUTE'),'browser cannot forge dispatch');
+select ok(not has_function_privilege('authenticated','public.ai_record_dispatch(uuid,uuid,text)','EXECUTE'),'browser cannot forge run id');
+select ok(not has_function_privilege('authenticated','public.ai_retry_job(uuid,uuid)','EXECUTE'),'retry goes through authorization');
+select ok(not has_function_privilege('authenticated','public.ai_reject_job(uuid,text)','EXECUTE'),'browser cannot cancel other jobs');
+select ok(not has_function_privilege('authenticated','public.ai_recover_dispatch(uuid,text)','EXECUTE'),'browser cannot forge recovery');
+select ok(not has_table_privilege('authenticated','private.ai_job_payloads','SELECT'),'payloads stay private');
+select ok(not has_table_privilege('authenticated','public.ai_jobs','UPDATE'),'browser cannot change job state');
+select ok((select relrowsecurity from pg_class where oid='public.ai_jobs'::regclass),'job metadata enforces RLS');
+select * from finish();
+rollback;

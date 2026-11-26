@@ -1,0 +1,16 @@
+begin;
+select plan(12);
+select has_table('public','ai_material_sources','extracted sources persisted');
+select is((select public from storage.buckets where id='academy-materials'),false,'material bucket private');
+select is((select file_size_limit from storage.buckets where id='academy-materials'),20971520::bigint,'20 MiB enforced by Storage');
+select is((select array_length(allowed_mime_types,1) from storage.buckets where id='academy-materials'),2,'only PDF and text uploads');
+select ok(not has_table_privilege('authenticated','public.ai_material_sources','INSERT'),'browser cannot forge sources');
+select ok(not has_table_privilege('authenticated','public.ai_material_sources','UPDATE'),'browser cannot alter sources');
+select ok(not has_table_privilege('authenticated','private.academy_material_uploads','SELECT'),'upload provenance private');
+select ok(not has_function_privilege('authenticated','public.academy_material_upload(uuid,uuid,text,bigint)','EXECUTE'),'upload authority backend only');
+select ok(not has_function_privilege('authenticated','public.academy_material_extract_state(uuid,uuid,uuid,integer,uuid,text,jsonb,text)','EXECUTE'),'browser cannot forge ready state');
+select ok(not has_function_privilege('authenticated','public.academy_material_authorized(uuid,uuid,boolean)','EXECUTE'),'cannot impersonate material reader');
+select has_trigger('public','academy_materials','preserve_uploaded_material','immutable uploaded paths and ready contents');
+select has_trigger('public','ai_material_sources','immutable_material_source','source snapshots frozen');
+select * from finish();
+rollback;
