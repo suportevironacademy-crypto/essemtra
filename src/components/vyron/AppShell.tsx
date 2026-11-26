@@ -220,7 +220,7 @@ export function AppShell({ role, children }: { role: Role; children: ReactNode }
     await navigate({ to: "/auth", replace: true });
   }
   const nav = (
-    <nav aria-label="Menu principal" className="space-y-1">
+    <nav aria-label="Menu principal" className="es-nav">
       {items.map(({ label, to, icon: Icon, badge }) => {
         const active =
           isActive(pathname, to, role) ||
@@ -234,16 +234,12 @@ export function AppShell({ role, children }: { role: Role; children: ReactNode }
             to={to}
             onClick={() => setMenuOpen(false)}
             aria-current={active ? "page" : undefined}
-            className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${active ? "bg-primary text-primary-foreground shadow-glow" : "text-sidebar-foreground hover:bg-sidebar-accent"}`}
+            className={`es-nav-item ${active ? "is-active" : ""}`}
           >
             <Icon className="h-[18px] w-[18px]" strokeWidth={1.6} />
             <span className="flex-1 text-left">{label}</span>
             {badge && (
-              <span
-                className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-semibold ${active ? "bg-primary-foreground text-primary" : "bg-primary text-primary-foreground"}`}
-              >
-                {badge}
-              </span>
+              <span className="es-nav-badge">{badge}</span>
             )}
           </Link>
         );
@@ -304,43 +300,41 @@ export function AppShell({ role, children }: { role: Role; children: ReactNode }
   );
 
   return (
-    <div className="academy-layout flex min-h-screen w-full bg-background text-foreground">
-      <aside className="academy-sidebar sticky top-0 hidden h-screen shrink-0 flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar p-3 lg:flex">
-        <div className="sidebar-logo mb-3 px-2 pt-1">
-          <Link to="/">
-            <Logo />
-          </Link>
-        </div>
+    <div className="es-layout">
+      <aside className="es-sidebar">
+        <Link to="/" className="es-sidebar-logo" aria-label="ESSENTRA — Início">
+          <Logo />
+        </Link>
         {nav}
+        <div className="es-sidebar-spacer" />
         {sidebarFooter}
       </aside>
 
-      <div className="academy-workspace min-w-0 flex-1">
-        <header className="academy-header sticky top-0 z-20 flex items-center gap-4 border-b border-border bg-background/90 px-6 py-3 backdrop-blur">
-          <div className="min-w-0 lg:hidden">
+      <div className="es-workspace">
+        <header className="es-header">
+          <div className="es-mobile-brand lg:hidden">
             <Link to="/" aria-label="ESSENTRA — Início">
-              <Logo className="w-28" />
+              <Logo className="w-36" />
             </Link>
           </div>
           <form
-            className="relative hidden max-w-xl flex-1 sm:block"
+            className="es-search"
             onSubmit={(event) => {
               event.preventDefault();
               if (searchText.trim())
                 void navigate({ to: searchRoute, search: { q: searchText.trim() } });
             }}
           >
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="h-4 w-4 shrink-0" />
             <input
-              aria-label="Busca no conteúdo oficial"
-              placeholder="Descreva sua dúvida sobre aulas e materiais…"
+              aria-label="Buscar aulas, cursos ou materiais"
+              placeholder="Buscar aulas, cursos ou materiais…"
               value={searchText}
               maxLength={2000}
               onChange={(event) => setSearchText(event.target.value)}
-              className="w-full rounded-lg border border-input bg-card py-2.5 pl-10 pr-4 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
             />
           </form>
-          <div className="ml-auto flex items-center gap-5">
+          <div className="es-header-actions">
             {/* Notifications bell */}
             <div className="relative">
               <Button
@@ -399,9 +393,7 @@ export function AppShell({ role, children }: { role: Role; children: ReactNode }
                 onClick={() => setOpen((o) => !o)}
                 className="h-11 gap-2.5 px-1"
               >
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary font-semibold">
-                  {u.i}
-                </div>
+                <div className="es-avatar">{u.i}</div>
                 <div className="hidden text-left leading-tight sm:block">
                   <div className="text-sm font-semibold">{u.name}</div>
                   <div className="text-xs text-muted-foreground">{u.role}</div>
@@ -409,29 +401,17 @@ export function AppShell({ role, children }: { role: Role; children: ReactNode }
                 <ChevronDown className="h-4 w-4 text-muted-foreground" />
               </Button>
               {open && (
-                <div className="absolute right-0 top-12 w-52 rounded-lg border border-border bg-card p-1.5 text-sm">
-                  <Link
-                    to="/inicio"
-                    onClick={() => setOpen(false)}
-                    className="block rounded-md px-3 py-2 hover:bg-secondary"
-                  >
-                    Área do aluno
+                <div className="es-menu-pop">
+                  <Link to="/inicio" onClick={() => setOpen(false)} className="es-menu-item">
+                    Área da aluna
                   </Link>
                   {account?.roles.some((r) => r === "professor" || r === "admin") && (
-                    <Link
-                      to="/professor"
-                      onClick={() => setOpen(false)}
-                      className="block rounded-md px-3 py-2 hover:bg-secondary"
-                    >
+                    <Link to="/professor" onClick={() => setOpen(false)} className="es-menu-item">
                       Área do professor
                     </Link>
                   )}
                   {account?.roles.includes("admin") && (
-                    <Link
-                      to="/admin"
-                      onClick={() => setOpen(false)}
-                      className="block rounded-md px-3 py-2 hover:bg-secondary"
-                    >
+                    <Link to="/admin" onClick={() => setOpen(false)} className="es-menu-item">
                       Painel administrativo
                     </Link>
                   )}
@@ -450,10 +430,7 @@ export function AppShell({ role, children }: { role: Role; children: ReactNode }
         </header>
         {children}
       </div>
-      <nav
-        aria-label="Navegação rápida"
-        className="academy-bottom-nav fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border bg-background/95 backdrop-blur lg:hidden"
-      >
+      <nav aria-label="Navegação rápida" className="es-bottom-nav">
         {items.slice(0, 4).map(({ label, to, icon: Icon }) => {
           const active =
             isActive(pathname, to, role) ||
@@ -470,10 +447,10 @@ export function AppShell({ role, children }: { role: Role; children: ReactNode }
               key={to}
               to={to}
               aria-current={active ? "page" : undefined}
-              className={`flex min-w-0 flex-col items-center justify-center gap-1 py-2 text-[10px] font-semibold ${active ? "text-primary" : "text-muted-foreground"}`}
+              className={`es-bottom-item ${active ? "is-active" : ""}`}
             >
               <Icon className="h-5 w-5 shrink-0" />
-              <span className="truncate max-w-full">{shortLabel}</span>
+              <span className="max-w-full truncate">{shortLabel}</span>
             </Link>
           );
         })}
@@ -481,7 +458,7 @@ export function AppShell({ role, children }: { role: Role; children: ReactNode }
           <SheetTrigger asChild>
             <Button
               variant="ghost"
-              className="h-auto flex-col gap-1 rounded-none py-2 text-[10px] text-muted-foreground"
+              className="es-bottom-item h-auto rounded-none py-2"
               aria-label="Abrir menu"
             >
               <Menu className="h-5 w-5" />
@@ -490,11 +467,11 @@ export function AppShell({ role, children }: { role: Role; children: ReactNode }
           </SheetTrigger>
           <SheetContent
             side="left"
-            className="academy-mobile-menu w-[min(86vw,360px)] overflow-y-auto bg-sidebar px-4 pb-8 pt-5"
+            className="es-drawer w-[min(86vw,340px)] overflow-y-auto px-4 pb-8 pt-5"
           >
             <SheetTitle className="sr-only">Menu ESSENTRA — {u.role}</SheetTitle>
             <SheetDescription className="sr-only">Todas as páginas da sua área.</SheetDescription>
-            <Logo className="mb-4 w-36" />
+            <Logo className="mb-4" />
             <p className="mb-4 border-b border-border pb-4 text-sm font-semibold">
               {u.name} <span className="ml-2 text-xs text-muted-foreground">{u.role}</span>
             </p>
@@ -508,5 +485,5 @@ export function AppShell({ role, children }: { role: Role; children: ReactNode }
 }
 
 export function Page({ children }: { children: ReactNode }) {
-  return <div className="academy-page min-w-0 space-y-4 p-4 lg:p-6">{children}</div>;
+  return <div className="es-page min-w-0 space-y-4 p-4 lg:p-6">{children}</div>;
 }
