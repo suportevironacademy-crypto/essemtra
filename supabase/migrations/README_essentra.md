@@ -1,17 +1,28 @@
 -- ============================================================================
--- ESSENTRA — INSTRUÇÕES DE APLICAÇÃO DA MIGRATION
+-- ESSENTRA — INSTRUÇÕES DE APLICAÇÃO (Supabase + conteúdo inicial)
 -- ============================================================================
+--
+-- PASSO 1 — SCHEMA
 -- Copie e cole o conteúdo de 20261124120000_essentra_schema.sql
 -- no SQL Editor do Supabase (painel web) do seu projeto.
 --
--- A migration é segura (IF NOT EXISTS + RLS) e reversível (DROP TABLE
--- public.essentra_* se quiser desfazer).
+-- PASSO 2 — CONTEÚDO INICIAL (opcional, recomendado)
+-- Rode também supabase/seed/essentra_course_seed.sql no SQL Editor.
+-- Ele cria:
+--   • Curso "O Fim do Abandono de Si" (publicado)
+--   • Turma RECOMEÇO 01
+--   • 6 módulos do Método RECOMEÇO
+--   • 24 aulas de exemplo (4 por módulo, sem vídeo — cadastre pelo admin)
+--   • Planejamento de 30 dias completo
+--   • Persona + base de conhecimento inicial da EVA
 --
--- Depois de aplicar, rode:
+-- PASSO 3 — TIPOS
+-- Atualize os tipos locais (remove os casts genéricos do código):
 --   npx supabase gen types typescript --linked > src/integrations/supabase/types.ts
--- para atualizar os tipos locais e remover os casts genéricos.
 --
--- A migration já contém:
+-- A migration é segura (IF NOT EXISTS + RLS) e idempotente.
+--
+-- A migration cria:
 -- - Tabelas: essentra_diary_entries, essentra_journey_days,
 --   essentra_journey_activity_completions, essentra_personal_history,
 --   essentra_community_posts/comments/likes/reports, essentra_ai_knowledge_base,
@@ -20,10 +31,7 @@
 --   essentra_platform_settings, essentra_subscription_plans/subscriptions/payments,
 --   essentra_audit_logs, essentra_lesson_notes/comments,
 --   essentra_emotional_assessments/responses
--- - RLS por user_id + roles (admin/professor)
--- - Índices e triggers de updated_at
+-- - Bucket público essentra-media (leão, banner, capas) com políticas admin
+-- - RLS por user_id + roles (admin/professor), índices e triggers
 -- - Seed de platform_settings (video_completion_threshold = 0.9)
---
--- Após aplicar a migration, a plataforma ESSENTRA grava dados reais nas
--- tabelas novas e o código deixa de depender dos casts.
 -- ============================================================================

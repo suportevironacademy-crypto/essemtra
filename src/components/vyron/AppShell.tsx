@@ -1,7 +1,11 @@
 import { Link, useLocation, useNavigate, type LinkProps } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { listNotificationsFn, markNotificationReadFn } from "@/lib/essentra.functions";
+import {
+  listNotificationsFn,
+  markNotificationReadFn,
+  getAppearanceFn,
+} from "@/lib/essentra.functions";
 import {
   Home,
   BookOpen,
@@ -34,6 +38,7 @@ import {
   Bell,
   Brain,
   CalendarCheck,
+  Image,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -116,6 +121,7 @@ const menus: Record<Role, Item[]> = {
     { label: "Configuração da EVA", to: "/admin/ia", icon: Brain },
     { label: "Jornada e planejamento", to: "/admin/jornada", icon: CalendarCheck },
     { label: "Comunidade", to: "/admin/comunidade", icon: Users },
+    { label: "Aparência", to: "/admin/aparencia", icon: Image },
     { label: "Busca por significado", to: "/admin/busca", icon: Search },
     { label: "Assistente", to: "/assistente", icon: Bot },
     { label: "Atendimentos", to: "/admin/atendimentos", icon: MessageSquare },
@@ -167,6 +173,11 @@ export function AppShell({ role, children }: { role: Role; children: ReactNode }
     queryKey: ["essentra-notifications", account?.id],
     enabled: !!account,
     queryFn: () => listNotificationsFn({ data: { unreadOnly: false } }),
+  });
+  const appearance = useQuery({
+    queryKey: ["essentra-appearance"],
+    enabled: !!account && role === "aluno",
+    queryFn: () => getAppearanceFn({ data: {} }),
   });
   const [open, setOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -223,10 +234,12 @@ export function AppShell({ role, children }: { role: Role; children: ReactNode }
     <div className="pt-3">
       {role === "aluno" && (
         <div className="relative overflow-hidden rounded-xl border border-sidebar-border">
-          {/* Lion card — brief item 4. The mentor photo stands in until the
-              admin uploads the cinematic lion image (configurável no admin). */}
+          {/* Lion card — brief item 4. Falls back to the built-in photo until
+              the admin uploads the cinematic lion image in /admin/aparencia. */}
           <img
-            src={bannerIndicar}
+            src={appearance.data?.ok && appearance.data.data.lionCardUrl
+              ? appearance.data.data.lionCardUrl
+              : bannerIndicar}
             alt="Leão em luz vermelha — força e reconstrução"
             loading="lazy"
             width={512}

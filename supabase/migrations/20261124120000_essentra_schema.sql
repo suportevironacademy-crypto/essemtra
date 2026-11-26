@@ -432,6 +432,18 @@ BEGIN
 END;
 $$;
 
+-- 13. Public media bucket (brand images: lion card, hero banner, module covers)
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES ('essentra-media', 'essentra-media', true, 5242880, ARRAY['image/jpeg','image/png','image/webp'])
+ON CONFLICT (id) DO NOTHING;
+
+DROP POLICY IF EXISTS essentra_media_admin_write ON storage.objects;
+DROP POLICY IF EXISTS essentra_media_read ON storage.objects;
+CREATE POLICY essentra_media_admin_write ON storage.objects FOR INSERT TO authenticated
+  WITH CHECK (bucket_id = 'essentra-media' AND public.has_role(auth.uid(),'admin'));
+CREATE POLICY essentra_media_read ON storage.objects FOR SELECT TO authenticated
+  USING (bucket_id = 'essentra-media');
+
 -- Apply updated_at triggers to relevant tables
 DO $$
 DECLARE t text;

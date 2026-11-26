@@ -38,6 +38,7 @@ import { Route as AuthenticatedProgressoRouteImport } from './routes/_authentica
 import { Route as AuthenticatedSuporteRouteImport } from './routes/_authenticated/suporte'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedAdminAlunosRouteImport } from './routes/_authenticated/admin.alunos'
+import { Route as AuthenticatedAdminAparenciaRouteImport } from './routes/_authenticated/admin.aparencia'
 import { Route as AuthenticatedAdminAtendimentosRouteImport } from './routes/_authenticated/admin.atendimentos'
 import { Route as AuthenticatedAdminAvaliacoesRouteImport } from './routes/_authenticated/admin.avaliacoes'
 import { Route as AuthenticatedAdminBuscaRouteImport } from './routes/_authenticated/admin.busca'
@@ -228,6 +229,12 @@ const AuthenticatedAdminAlunosRoute =
   AuthenticatedAdminAlunosRouteImport.update({
     id: '/admin/alunos',
     path: '/admin/alunos',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminAparenciaRoute =
+  AuthenticatedAdminAparenciaRouteImport.update({
+    id: '/admin/aparencia',
+    path: '/admin/aparencia',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedAdminAtendimentosRoute =
@@ -486,6 +493,7 @@ export interface FileRoutesByFullPath {
   '/progresso': typeof AuthenticatedProgressoRoute
   '/suporte': typeof AuthenticatedSuporteRoute
   '/admin/alunos': typeof AuthenticatedAdminAlunosRoute
+  '/admin/aparencia': typeof AuthenticatedAdminAparenciaRoute
   '/admin/atendimentos': typeof AuthenticatedAdminAtendimentosRoute
   '/admin/avaliacoes': typeof AuthenticatedAdminAvaliacoesRoute
   '/admin/busca': typeof AuthenticatedAdminBuscaRoute
@@ -555,6 +563,7 @@ export interface FileRoutesByTo {
   '/progresso': typeof AuthenticatedProgressoRoute
   '/suporte': typeof AuthenticatedSuporteRoute
   '/admin/alunos': typeof AuthenticatedAdminAlunosRoute
+  '/admin/aparencia': typeof AuthenticatedAdminAparenciaRoute
   '/admin/atendimentos': typeof AuthenticatedAdminAtendimentosRoute
   '/admin/avaliacoes': typeof AuthenticatedAdminAvaliacoesRoute
   '/admin/busca': typeof AuthenticatedAdminBuscaRoute
@@ -626,6 +635,7 @@ export interface FileRoutesById {
   '/_authenticated/progresso': typeof AuthenticatedProgressoRoute
   '/_authenticated/suporte': typeof AuthenticatedSuporteRoute
   '/_authenticated/admin/alunos': typeof AuthenticatedAdminAlunosRoute
+  '/_authenticated/admin/aparencia': typeof AuthenticatedAdminAparenciaRoute
   '/_authenticated/admin/atendimentos': typeof AuthenticatedAdminAtendimentosRoute
   '/_authenticated/admin/avaliacoes': typeof AuthenticatedAdminAvaliacoesRoute
   '/_authenticated/admin/busca': typeof AuthenticatedAdminBuscaRoute
@@ -697,6 +707,7 @@ export interface FileRouteTypes {
     | '/progresso'
     | '/suporte'
     | '/admin/alunos'
+    | '/admin/aparencia'
     | '/admin/atendimentos'
     | '/admin/avaliacoes'
     | '/admin/busca'
@@ -766,6 +777,7 @@ export interface FileRouteTypes {
     | '/progresso'
     | '/suporte'
     | '/admin/alunos'
+    | '/admin/aparencia'
     | '/admin/atendimentos'
     | '/admin/avaliacoes'
     | '/admin/busca'
@@ -836,6 +848,7 @@ export interface FileRouteTypes {
     | '/_authenticated/progresso'
     | '/_authenticated/suporte'
     | '/_authenticated/admin/alunos'
+    | '/_authenticated/admin/aparencia'
     | '/_authenticated/admin/atendimentos'
     | '/_authenticated/admin/avaliacoes'
     | '/_authenticated/admin/busca'
@@ -1088,6 +1101,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/alunos'
       fullPath: '/admin/alunos'
       preLoaderRoute: typeof AuthenticatedAdminAlunosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/aparencia': {
+      id: '/_authenticated/admin/aparencia'
+      path: '/admin/aparencia'
+      fullPath: '/admin/aparencia'
+      preLoaderRoute: typeof AuthenticatedAdminAparenciaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/admin/atendimentos': {
@@ -1391,6 +1411,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedProgressoRoute: typeof AuthenticatedProgressoRoute
   AuthenticatedSuporteRoute: typeof AuthenticatedSuporteRoute
   AuthenticatedAdminAlunosRoute: typeof AuthenticatedAdminAlunosRoute
+  AuthenticatedAdminAparenciaRoute: typeof AuthenticatedAdminAparenciaRoute
   AuthenticatedAdminAtendimentosRoute: typeof AuthenticatedAdminAtendimentosRoute
   AuthenticatedAdminAvaliacoesRoute: typeof AuthenticatedAdminAvaliacoesRoute
   AuthenticatedAdminBuscaRoute: typeof AuthenticatedAdminBuscaRoute
@@ -1458,6 +1479,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedProgressoRoute: AuthenticatedProgressoRoute,
   AuthenticatedSuporteRoute: AuthenticatedSuporteRoute,
   AuthenticatedAdminAlunosRoute: AuthenticatedAdminAlunosRoute,
+  AuthenticatedAdminAparenciaRoute: AuthenticatedAdminAparenciaRoute,
   AuthenticatedAdminAtendimentosRoute: AuthenticatedAdminAtendimentosRoute,
   AuthenticatedAdminAvaliacoesRoute: AuthenticatedAdminAvaliacoesRoute,
   AuthenticatedAdminBuscaRoute: AuthenticatedAdminBuscaRoute,

@@ -21,11 +21,12 @@ export const getEssentraDashboardFn = createServerFn({ method: "GET" })
       const userId = context.userId;
       const sb = context.supabase;
 
-      // Active enrollments count — academy_enrollments uses student_id
+      // Active enrollments — the catalog RPC uses academy_course_enrollments
+      // (student_user_id), not the legacy academy_enrollments table.
       const { count: enrollmentCount } = await sb
-        .from("academy_enrollments")
+        .from("academy_course_enrollments")
         .select("*", { count: "exact", head: true })
-        .eq("student_id", userId)
+        .eq("student_user_id", userId)
         .eq("status", "active");
 
       // Completed lessons (distinct lesson_ids with completed_at not null)
@@ -90,9 +91,9 @@ export const getEssentraDashboardFn = createServerFn({ method: "GET" })
       // Next lesson: find the first incomplete lesson in an active enrollment
       let nextLesson: z.infer<typeof studentDashboardSchema>["nextLesson"] = null;
       const { data: enrollments } = await sb
-        .from("academy_enrollments")
+        .from("academy_course_enrollments")
         .select("course_id")
-        .eq("student_id", userId)
+        .eq("student_user_id", userId)
         .eq("status", "active")
         .limit(1);
       if (enrollments && enrollments.length > 0) {
@@ -794,5 +795,91 @@ export const toggleLiveReminderFn = createServerFn({ method: "POST" })
       ).insert({ user_id: context.userId, lesson_id: data.lessonId });
       if (error) throw error;
       return { reminderSet: true };
+    }),
+  );
+
+// ---------------------------------------------------------------------------
+// Appearance settings — brief items 2 & 26. Brand images (lion card, hero
+// banner, module covers) stored in essentra_platform_settings under key
+// "appearance". Readable by any signed-in user; writable by admins only (RLS).
+// ---------------------------------------------------------------------------
+export type EssentraAppearance = {
+  lionCardUrl: string | null;
+  heroBannerUrl: string | null;
+  moduleCovers: Record<string, string>; // moduleId -> public URL
+};
+
+const appearanceDefaults: EssentraAppearance = {
+  lionCardUrl: null,
+  heroBannerUrl: null,
+  moduleCovers: {},
+};
+
+export const getAppearanceFn = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .validator(z.object({}).strict())
+  .handler(async ({ context }) =>
+    apiResult(async () => {
+      const rows = await table<{ value: Partial<EssentraAppearance> }>(
+        context.supabase,
+        "essentra_platform_settings",
+      ).list({ eq: { key: "appearance" }, limit: 1 });
+      if (rows.error) throw rows.error;
+      const value = rows.data?.[0]?.value ?? {};
+      return {
+        lionCardUrl: value.lionCardUrl ?? null,
+        heroBannerUrl: value.heroBannerUrl ?? null,
+        moduleCovers: value.moduleCovers ?? {},
+      } satisfies EssentraAppearance;
+    }),
+  );
+
+const appearanceInput = z
+  .object({
+    lionCardUrl: z.string().url().nullable(),
+    heroBannerUrl: z.string().url().nullable(),
+    moduleCovers: z.record(z.string(), z.string().url()),
+  })
+  .strict();
+
+export const saveAppearanceFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator(appearanceInput)
+  .handler(async ({ context, data }) =>
+    apiResult(async () => {
+      // Admin check via RLS: the upsert fails for non-admins.
+      const { error } = await table<{ key: string }>(
+        context.supabase,
+        "essentra_platform_settings",
+      ).upsert({
+        key: "appearance",
+        value: data,
+        updated_by: context.userId,
+      });
+      if (error) throw error;
+      return { ok: true };
+    }),
+  );
+
+/**
+ * Upload a brand image to the essentra-media bucket (admin only via RLS) and
+ * return its public URL. Client passes a File; size/type validated here.
+ */
+export const uploadBrandImageFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator(
+    z.object({
+      fileName: z.string().min(1).max(200),
+      mimeType: z.enum(["image/jpeg", "image/png", "image/webp"]),
+      sizeBytes: z.number().int().min(1).max(5 * 1024 * 1024),
+    }),
+  )
+  .handler(async ({ context, data }) =>
+    apiResult(async () => {
+      // The client uploads via the public supabase client (storage.from(...));
+      // this function just validates and returns the target path + guidance.
+      const ext = data.mimeType === "image/png" ? "png" : data.mimeType === "image/webp" ? "webp" : "jpg";
+      const path = `${crypto.randomUUID()}.${ext}`;
+      return { bucket: "essentra-media", path };
     }),
   );

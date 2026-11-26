@@ -23,6 +23,7 @@ import { useAcademyCatalog } from "@/hooks/useAcademyCatalog";
 import {
   getEssentraDashboardFn,
   listLiveClassesFn,
+  getAppearanceFn,
   type LiveClassView,
 } from "@/lib/essentra.functions";
 import { progressFor } from "./StudentCatalog";
@@ -144,6 +145,11 @@ export function StudentHome() {
   const { account } = useAccount();
   const catalog = useAcademyCatalog({ limit: 20 });
   const dashboard = useStudentDashboard();
+  const appearance = useQuery({
+    queryKey: ["essentra-appearance"],
+    enabled: !!account,
+    queryFn: () => getAppearanceFn({ data: {} }),
+  });
 
   const primaryCourse = useMemo(() => {
     const courses = catalog.data?.courses ?? [];
@@ -195,7 +201,16 @@ export function StudentHome() {
       <div className="essentra-app p-4 lg:p-6 space-y-6 max-w-[1600px] mx-auto">
         {/* Hero banner — curso principal */}
         <section className="essentra-hero" aria-label="Curso principal">
-          <div className="essentra-hero-bg" style={{ background: moduleThemes[0] }} />
+          <div
+            className="essentra-hero-bg"
+            style={
+              appearance.data?.ok && appearance.data.data.heroBannerUrl
+                ? {
+                    backgroundImage: `url(${appearance.data.data.heroBannerUrl})`,
+                  }
+                : { background: moduleThemes[0] }
+            }
+          />
           <div className="essentra-hero-overlay" />
           <div className="essentra-hero-content">
             <span className="essentra-eyebrow">Curso principal</span>
