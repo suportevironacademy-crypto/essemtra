@@ -3,10 +3,9 @@
    Design system extension: dark cinematic stage + crimson signal.
    All layout classes are namespaced `essentra-*` to avoid colliding with
    the legacy academy-* / norkut-* surfaces while they coexist.
+   Fontes carregadas via <link> no __root.tsx (imports de URL quebram o
+   lightningcss quando o Tailwind expande os @import).
    ========================================================================== */
-
-/* Google Fonts import (Playfair Display serif + Manrope sans). */
-@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800&display=swap");
 
 /* ---- Base typography & surface ----------------------------------------- */
 .essentra-app {

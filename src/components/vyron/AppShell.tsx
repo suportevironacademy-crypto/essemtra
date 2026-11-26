@@ -60,7 +60,6 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import bannerIndicar from "@/assets/indicar-banner.jpg";
-import vyronLogo from "@/assets/vyron-logo.png.asset.json";
 import { useAccount } from "./AuthProvider";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
@@ -136,25 +135,47 @@ const who: Record<Role, { role: string }> = {
 };
 
 export function Logo({ className = "w-full" }: { className?: string }) {
-  const [unavailable, setUnavailable] = useState(false);
-  if (unavailable)
-    return (
-      <span
-        aria-label="ESSENTRA"
-        className={`inline-block max-w-full whitespace-nowrap text-sm font-semibold leading-tight ${className}`}
-      >
-        ESSENTRA
-      </span>
-    );
+  // Wordmark ESSENTRA desenhado em SVG+tipografia — sem assets externos.
   return (
-    <img
-      src={vyronLogo.url}
-      alt="ESSENTRA"
-      width={1672}
-      height={941}
-      className={`h-auto ${className}`}
-      onError={() => setUnavailable(true)}
-    />
+    <span
+      aria-label="ESSENTRA — Escola de Reconstrução Emocional"
+      className={`inline-flex items-center gap-2.5 ${className}`}
+    >
+      <EssentraMarkSvg className="h-8 w-8 shrink-0 text-primary" />
+      <span className="flex min-w-0 flex-col leading-none">
+        <span className="font-display text-[15px] font-bold tracking-[0.22em] text-foreground">
+          ESSENTRA
+        </span>
+        <span className="mt-0.5 hidden text-[7.5px] font-semibold uppercase tracking-[0.24em] text-muted-foreground sm:block">
+          Reconstrução Emocional
+        </span>
+      </span>
+    </span>
+  );
+}
+
+/** Símbolo da marca (pétala/lotus) — mesma arte do login, em SVG inline. */
+export function EssentraMarkSvg({ className = "h-8 w-8" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 48 48" className={className} aria-hidden="true" fill="none">
+      <path
+        d="M24 6c3.6 5.4 5.4 10.2 5.4 14.4 0 3.4-1 6.5-2.9 9.2L24 33l-2.5-3.4c-1.9-2.7-2.9-5.8-2.9-9.2C18.6 16.2 20.4 11.4 24 6Z"
+        fill="currentColor"
+        opacity="0.95"
+      />
+      <path
+        d="M10 20c5.5 1 9.8 3.4 12.7 7.2 1.7 2.3 2.8 5 3.2 8l.5 4.2-4.2-.9c-3-.7-5.6-2.2-7.7-4.5C11.4 30.7 10.2 26 10 20Z"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M38 20c-5.5 1-9.8 3.4-12.7 7.2-1.7 2.3-2.8 5-3.2 8l-.5 4.2 4.2-.9c3-.7 5.6-2.2 7.7-4.5 2.3-3.3 3.5-8 3.5-14Z"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }
 
