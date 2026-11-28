@@ -385,10 +385,10 @@ DO $$ BEGIN
         OR public.has_role(auth.uid(),'admin')
         OR public.has_role(auth.uid(),'professor')
         OR EXISTS (
-          SELECT 1 FROM public.academy_enrollments e
-          JOIN public.academy_records l ON l.id = lesson_id
+          SELECT 1 FROM public.academy_course_enrollments e
+          JOIN public.academy_lessons l ON l.id = lesson_id
           WHERE e.student_user_id = auth.uid()
-            AND e.course_id = (l.data->>'courseId')::uuid
+            AND e.course_id = l.course_id
             AND e.status = 'active'
         )
       )

@@ -18,7 +18,7 @@
 -- 1. Curso principal -------------------------------------------------------
 INSERT INTO public.academy_courses (id, slug, title, language, level, description, status)
 VALUES (
-  '11111111-1111-4111-8111-111111111111',
+  ('11111111-1111-4111-8111-111111111111')::uuid,
   'o-fim-do-abandono-de-si',
   'O Fim do Abandono de Si',
   'Reconstrução Emocional',
@@ -34,8 +34,8 @@ ON CONFLICT (id) DO NOTHING;
 -- 2. Turma ativa do curso --------------------------------------------------
 INSERT INTO public.academy_classes (id, course_id, title, status)
 VALUES (
-  '22222222-2222-4222-8222-222222222222',
-  '11111111-1111-4111-8111-111111111111',
+  ('22222222-2222-4222-8222-222222222222')::uuid,
+  ('11111111-1111-4111-8111-111111111111')::uuid,
   'Turma RECOMEÇO 01',
   'active'
 )
@@ -44,19 +44,19 @@ ON CONFLICT (id) DO NOTHING;
 -- 3. Módulos do Método RECOMEÇO (6) ----------------------------------------
 INSERT INTO public.academy_modules (id, course_id, title, position)
 VALUES
-  ('a0000000-0000-4000-8000-000000000001', '11111111-1111-4111-8111-111111111111', 'Quando você deixou de ser prioridade', 0),
-  ('a0000000-0000-4000-8000-000000000002', '11111111-1111-4111-8111-111111111111', 'As marcas da rejeição', 1),
-  ('a0000000-0000-4000-8000-000000000003', '11111111-1111-4111-8111-111111111111', 'Quando amar se transforma em dependência', 2),
-  ('a0000000-0000-4000-8000-000000000004', '11111111-1111-4111-8111-111111111111', 'Aprendendo a se posicionar', 3),
-  ('a0000000-0000-4000-8000-000000000005', '11111111-1111-4111-8111-111111111111', 'Reconstruindo a vida sentimental', 4),
-  ('a0000000-0000-4000-8000-000000000006', '11111111-1111-4111-8111-111111111111', 'Uma nova relação com você mesma', 5)
+  (('a0000000-0000-4000-8000-000000000001')::uuid, ('11111111-1111-4111-8111-111111111111')::uuid, 'Quando você deixou de ser prioridade', 0),
+  (('a0000000-0000-4000-8000-000000000002')::uuid, ('11111111-1111-4111-8111-111111111111')::uuid, 'As marcas da rejeição', 1),
+  (('a0000000-0000-4000-8000-000000000003')::uuid, ('11111111-1111-4111-8111-111111111111')::uuid, 'Quando amar se transforma em dependência', 2),
+  (('a0000000-0000-4000-8000-000000000004')::uuid, ('11111111-1111-4111-8111-111111111111')::uuid, 'Aprendendo a se posicionar', 3),
+  (('a0000000-0000-4000-8000-000000000005')::uuid, ('11111111-1111-4111-8111-111111111111')::uuid, 'Reconstruindo a vida sentimental', 4),
+  (('a0000000-0000-4000-8000-000000000006')::uuid, ('11111111-1111-4111-8111-111111111111')::uuid, 'Uma nova relação com você mesma', 5)
 ON CONFLICT (id) DO NOTHING;
 
 -- 4. Aulas de exemplo (4 por módulo = 24) ----------------------------------
 -- Todas publicadas, kind=recorded, sem vídeo (o admin cadastra via editor).
 INSERT INTO public.academy_lessons (id, course_id, module_id, class_id, kind, title, body, status, position)
 SELECT
-  'b' || lpad(m.position::text, 2, '0') || lpad(l.idx::text, 2, '0') || '-0000-4000-8000-000000000000',
+  gen_random_uuid(),
   m.course_id,
   m.id,
   '22222222-2222-4222-8222-222222222222',
@@ -83,9 +83,8 @@ WHERE l.course_id = '11111111-1111-4111-8111-111111111111'
 -- 6. Planejamento de 30 dias do Método RECOMEÇO ---------------------------
 -- 30 dias: aula recomendada (ciclo entre as 24 aulas), reflexão e meta.
 INSERT INTO public.essentra_journey_days
-  (id, course_id, day_number, title, lesson_id, reflection_prompt, activity_text, goal_text, release_mode)
+  (course_id, day_number, title, lesson_id, reflection_prompt, activity_text, goal_text, release_mode)
 SELECT
-  'c' || lpad(d.day::text, 2, '0') || '-0000-4000-8000-000000000000',
   '11111111-1111-4111-8111-111111111111',
   d.day,
   'Dia ' || d.day || ' — RECOMEÇO',
