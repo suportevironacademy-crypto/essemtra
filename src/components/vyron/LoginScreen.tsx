@@ -17,12 +17,6 @@ import { getAccount } from "@/lib/account.functions";
 import { accountHome } from "@/lib/auth-model";
 import { useAccount } from "./AuthProvider";
 
-// ---------------------------------------------------------------------------
-// ESSENTRA login — identidade própria (brief item 2): palco preto absoluto,
-// assinatura vermelha, wordmark serifado. Sem dependência de assets externos
-// (os PNGs hospedados no Lovable davam 404 fora do editor).
-// ---------------------------------------------------------------------------
-
 /** Símbolo da marca: pétala/lotus minimalista desenhada em SVG. */
 export function EssentraMark({ className = "h-9 w-9" }: { className?: string }) {
   return (
@@ -48,6 +42,7 @@ export function EssentraMark({ className = "h-9 w-9" }: { className?: string }) 
   );
 }
 
+/** Wordmark ESSENTRA — wordmark serifado com símbolo e tagline opcional. */
 export function EssentraWordmark({
   tagline = "Escola de Reconstrução Emocional",
   size = "md",
@@ -58,8 +53,9 @@ export function EssentraWordmark({
   return (
     <div className={`es-brand ${size === "lg" ? "es-brand-lg" : ""}`}>
       <EssentraMark className={size === "lg" ? "h-16 w-16" : "h-10 w-10"} />
-      <div className="es-brand-name">ESSENTRA</div>
-      {tagline && <div className="es-brand-tagline">{tagline}</div>}
+      <span className="es-brand-name">{size === "lg" ? "h-12 w-12" : "h-8 w-8"}</span>
+      <span className="es-wordmark-name">ESSENTRA</span>
+      {tagline && <span className="es-wordmark-tagline">{tagline}</span>}
     </div>
   );
 }
@@ -67,79 +63,53 @@ export function EssentraWordmark({
 type Mode = "login" | "signup" | "forgot" | "reset";
 
 export function LoginScreen({ initialMode = "login" }: { initialMode?: Mode }) {
-  const [mode, setMode] = useState<Mode>(initialMode);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [name, setName] = useState("");
-  const [visible, setVisible] = useState(false);
-  const [remember, setRemember] = useState(true);
-  const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState("");
-  const [error, setError] = useState("");
-  const [recovery, setRecovery] = useState(false);
-  const { account } = useAccount();
   const navigate = useNavigate();
+  const [mode, setMode] = useState<Mode>(initialMode);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [remember, setRemember] = useState(false);
+
+  const { account } = useAccount();
+
   useEffect(() => {
-    if (initialMode === "reset")
-      setRecovery(new URLSearchParams(window.location.hash.slice(1)).get("type") === "recovery");
-  }, [initialMode]);
-  useEffect(() => {
-    if (account && mode === "login")
-      void navigate({ to: accountHome(account.roles), replace: true });
-  }, [account, mode, navigate]);
-  function change(next: Mode) {
-    setMode(next);
-    setNotice("");
-    setError("");
-    setPassword("");
-  }
+    if (account) void navigate({ to: "/inicio", replace: true });
+  }, [account, navigate]);
+
   async function submit(event: FormEvent) {
     event.preventDefault();
-    setError("");
-    setNotice("");
+    setError(null);
     setBusy(true);
+    const form = event.currentTarget as HTMLFormElement;
+    const email = (form.elements.namedItem("email") as HTMLInputElement).value;
+    const password = (form.elements.namedItem("senha") as HTMLInputElement).value;
     try {
-      if (mode === "forgot") {
-        const result = await supabase.auth.resetPasswordForEmail(email, {
+      if (mode === "signup") {
+        const { error } = await supabase.auth.signUp({ email, password });
+        if (error) throw error;
+        setNotice("Conta criada com sucesso. Verifique seu e-mail.");
+      } else if (mode === "forgot") {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
           redirectTo: `${window.location.origin}/reset-password`,
         });
-        if (result.error) throw result.error;
-        setNotice(
-          "Se este e-mail estiver cadastrado, você receberá um link para redefinir sua senha.",
-        );
+        if (error) throw error;
+        setNotice("Link de recuperação enviado para seu e-mail.");
       } else if (mode === "reset") {
-        if (!recovery) throw new Error("Abra o link de recuperação enviado ao seu e-mail.");
-        const result = await supabase.auth.updateUser({ password });
-        if (result.error) throw result.error;
-        await supabase.auth.signOut();
-        setRecovery(false);
-        change("login");
-        setNotice("Senha atualizada. Entre com sua nova senha.");
-      } else if (mode === "signup") {
-        const result = await supabase.auth.signUp({
-          email,
-          password,
-          options: { emailRedirectTo: window.location.origin, data: { display_name: name.trim() } },
-        });
-        if (result.error) throw result.error;
-        if (!result.data.session)
-          setNotice("Confira seu e-mail e confirme o cadastro para acessar sua conta.");
-        else {
-          change("login");
-          setNotice("Conta criada com sucesso.");
-        }
+        const { error } = await supabase.auth.updateUser({ password });
+        if (error) throw error;
+        setNotice("Senha redefinida com sucesso.");
+        setMode("login");
       } else {
-        localStorage.setItem("vyron-remember", String(remember));
-        sessionStorage.setItem("vyron-session-tab", "active");
-        const result = await supabase.auth.signInWithPassword({ email, password });
-        if (result.error) throw result.error;
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
         try {
           await getAccount();
-        } catch (accountError) {
+        } catch {
           await supabase.auth.signOut();
-          throw accountError;
+          throw new Error("Não foi possível carregar sua conta.");
         }
-        setNotice("Login realizado. Abrindo sua área...");
+        setNotice("Login realizado. Abrindo sua área…");
       }
     } catch (e) {
       const message = e instanceof Error ? e.message : "";
@@ -158,6 +128,13 @@ export function LoginScreen({ initialMode = "login" }: { initialMode?: Mode }) {
       setBusy(false);
     }
   }
+
+  function change(next: Mode) {
+    setMode(next);
+    setError(null);
+    setNotice(null);
+  }
+
   const title =
     mode === "signup"
       ? "Crie sua conta"
@@ -166,14 +143,12 @@ export function LoginScreen({ initialMode = "login" }: { initialMode?: Mode }) {
         : mode === "reset"
           ? "Nova senha"
           : "Acesse sua conta";
+
   return (
     <main className="es-auth">
-      {/* Fundo: palco preto com halo vermelho cinematográfico (CSS puro) */}
       <div className="es-auth-stage" aria-hidden="true" />
-
-      {/* Coluna da marca */}
       <section className="es-auth-brand" aria-label="ESSENTRA — Escola de Reconstrução Emocional">
-        <EssentraWordmark size="lg" />
+        <EssentraWordmark size="lg" tagline="Escola de Reconstrução Emocional" />
         <blockquote className="es-auth-quote">
           <span className="es-auth-quote-mark" aria-hidden>
             “
@@ -181,13 +156,11 @@ export function LoginScreen({ initialMode = "login" }: { initialMode?: Mode }) {
           Aqui você aprende, se reconstrói e volta a cuidar de quem realmente importa:{" "}
           <strong>VOCÊ</strong>.
         </blockquote>
-        <p className="es-auth-byline">Escola de Reconstrução Emocional · por Murilo Uckerman</p>
+        <p className="es-auth-byline">ESSENTRA · por Murilo Uckerman</p>
       </section>
-
-      {/* Painel do formulário */}
       <section className="es-auth-panel" aria-label={title}>
         <div className="es-auth-panel-brand">
-          <EssentraWordmark tagline={null} />
+          <EssentraWordmark tagline={null} size="md" />
         </div>
         <h2>{title}</h2>
         <p className="es-auth-intro">
@@ -207,135 +180,92 @@ export function LoginScreen({ initialMode = "login" }: { initialMode?: Mode }) {
                 aria-label="Nome completo"
                 placeholder="Nome completo"
                 autoComplete="name"
+                name="nome"
                 required
-                maxLength={100}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
+                className="es-auth-input"
               />
             </label>
           )}
-          {mode !== "reset" && (
-            <label className="es-auth-field">
-              <Mail />
-              <input
-                aria-label="E-mail"
-                type="email"
-                placeholder="E-mail"
-                autoComplete="email"
-                required
-                maxLength={254}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </label>
-          )}
-          {mode !== "forgot" && (
-            <label className="es-auth-field">
-              <LockKeyhole />
-              <input
-                aria-label={mode === "reset" ? "Nova senha" : "Senha"}
-                type={visible ? "text" : "password"}
-                placeholder={mode === "reset" ? "Nova senha" : "Senha"}
-                autoComplete={mode === "login" ? "current-password" : "new-password"}
-                required
-                minLength={mode === "login" ? 1 : 8}
-                maxLength={128}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                aria-label={visible ? "Ocultar senha" : "Mostrar senha"}
-                title={visible ? "Ocultar senha" : "Mostrar senha"}
-                onClick={() => setVisible((v) => !v)}
-              >
-                {visible ? <Eye /> : <EyeOff />}
-              </Button>
-            </label>
-          )}
+          <label className="es-auth-field">
+            <Mail />
+            <input
+              aria-label="E-mail"
+              placeholder="Seu e-mail"
+              autoComplete="email"
+              name="email"
+              type="email"
+              required
+              className="es-auth-input"
+            />
+          </label>
+          <label className="es-auth-field password">
+            <LockKeyhole />
+            <input
+              aria-label="Senha"
+              placeholder="Sua senha"
+              autoComplete={mode === "signup" ? "new-password" : "current-password"}
+              name="senha"
+              type={showPassword ? "text" : "password"}
+              required
+              className="es-auth-input"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+              className="es-auth-toggle"
+            >
+              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+          </label>
           {mode === "login" && (
             <div className="es-auth-options">
-              <label>
+              <label className="es-auth-remember">
                 <input
                   type="checkbox"
                   checked={remember}
                   onChange={(e) => setRemember(e.target.checked)}
+                  className="es-auth-checkbox"
                 />
-                Lembrar de mim
+                <span>Lembrar de mim</span>
               </label>
-              <Button type="button" variant="link" onClick={() => change("forgot")}>
-                Esqueci minha senha?
-              </Button>
+              <button type="button" onClick={() => change("forgot")} className="es-auth-link">
+                Esqueci minha senha
+              </button>
             </div>
           )}
-          {error && (
-            <p role="alert" className="es-auth-error">
-              {error}
-            </p>
-          )}
-          {notice && (
-            <p role="status" className="es-auth-notice">
-              {notice}
-            </p>
-          )}
-          <Button
-            type="submit"
-            disabled={busy || (mode === "reset" && !recovery)}
-            className="es-auth-submit"
-          >
-            {busy ? (
-              <LoaderCircle className="animate-spin" />
-            ) : (
-              <>
-                {mode === "login"
-                  ? "Entrar"
-                  : mode === "signup"
-                    ? "Criar conta"
-                    : mode === "forgot"
-                      ? "Enviar link"
-                      : "Salvar nova senha"}
-                <ArrowRight />
-              </>
-            )}
+          <Button type="submit" className="es-auth-submit" disabled={busy}>
+            {busy ? <LoaderCircle className="h-4 w-4" /> : null}
+            {mode === "login" ? "Entrar" : mode === "signup" ? "Criar conta" : mode === "forgot" ? "Enviar link" : "Redefinir senha"}
           </Button>
+          {mode === "login" && (
+            <div className="es-auth-footer">
+              <p>Não tem conta?</p>
+              <button type="button" onClick={() => change("signup")} className="es-auth-link">
+                Criar conta de aluna
+              </button>
+            </div>
+          )}
+          {mode !== "login" && (
+            <button type="button" onClick={() => change("login")} className="es-auth-back">
+              <ArrowLeft className="h-4 w-4" />
+              Voltar para o login
+            </button>
+          )}
         </form>
-        {mode === "login" ? (
-          <>
-            <div className="es-auth-divider">
-              <span />
-              ou
-              <span />
-            </div>
-            <Button
-              variant="outline"
-              className="es-auth-secondary"
-              onClick={() => change("signup")}
-            >
-              Criar conta de aluna
-            </Button>
-          </>
-        ) : (
-          <Button variant="ghost" className="es-auth-back" onClick={() => change("login")}>
-            <ArrowLeft />
-            Voltar para o login
-          </Button>
-        )}
+        {error && <p className="es-auth-error">{error}</p>}
+        {notice && <p className="es-auth-notice">{notice}</p>}
         <div className="es-auth-trust">
           <div>
             <ShieldCheck />
             <span>
-              Ambiente seguro
-              <br />e protegido
+              Ambiente seguro<br />e protegido
             </span>
           </div>
           <div>
             <LockKeyhole />
             <span>
-              Seus dados
-              <br />
-              privados
+              Seus dados<br />criptografados
             </span>
           </div>
         </div>

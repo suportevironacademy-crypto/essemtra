@@ -199,7 +199,7 @@ export function StudentHome() {
   return (
     <AppShell role="aluno">
       <div className="essentra-app p-4 lg:p-6 space-y-6 max-w-[1600px] mx-auto">
-        {/* Hero banner — curso principal */}
+        {/* Hero banner — curso principal, identidade ESSENTRA premium */}
         <section className="essentra-hero" aria-label="Curso principal">
           <div
             className="essentra-hero-bg"
@@ -208,7 +208,7 @@ export function StudentHome() {
                 ? {
                     backgroundImage: `url(${appearance.data.data.heroBannerUrl})`,
                   }
-                : { background: moduleThemes[0] }
+                : { background: "linear-gradient(135deg, var(--es-black), var(--es-red-deep))" }
             }
           />
           <div className="essentra-hero-overlay" />

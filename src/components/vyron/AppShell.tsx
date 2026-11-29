@@ -251,25 +251,30 @@ export function AppShell({ role, children }: { role: Role; children: ReactNode }
     <div className="pt-3">
       {role === "aluno" && (
         <div className="relative overflow-hidden rounded-xl border border-sidebar-border">
-          {/* Lion card — brief item 4. Falls back to the built-in photo until
-              the admin uploads the cinematic lion image in /admin/aparencia. */}
-          <img
-            src={appearance.data?.ok && appearance.data.data.lionCardUrl
-              ? appearance.data.data.lionCardUrl
-              : bannerIndicar}
-            alt="Leão em luz vermelha — força e reconstrução"
-            loading="lazy"
-            width={512}
-            height={640}
-            className="h-64 w-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 p-3">
-            <p className="text-[13px] leading-snug text-primary-foreground">
-              <span className="mb-1 block font-display text-xl leading-none text-primary">“</span>
-              Aqui você aprende, se reconstrói e volta a cuidar de quem realmente importa:{" "}
-              <strong className="text-primary">VOCÊ</strong>.
-            </p>
+          {/* Lion card — brief item 4. Premium lion card with ESSENTRA branding.
+              Falls back to the built-in photo until admin uploads lion image. */}
+          <div className="relative overflow-hidden rounded-xl border border-es-line bg-es-surface p-3">
+            <img
+              src={appearance.data?.ok && appearance.data.data.lionCardUrl
+                ? appearance.data.data.lionCardUrl
+                : bannerIndicar}
+              alt="Leão em luz vermelha — força e reconstrução"
+              loading="lazy"
+              width={512}
+              height={640}
+              className="h-64 w-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-es-black via-es-black/40 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 p-3">
+              <p className="leading-snug text-es-white">
+                <span className="mb-1 block font-display text-xl leading-none text-es-red">“</span>
+                Aqui você aprende, se reconstrói e volta a cuidar de quem realmente importa:{" "}
+                <strong className="text-es-red-hot">VOCÊ</strong>.
+              </p>
+            </div>
+            <Button size="sm" className="mt-2.5 w-full shadow-glow">
+              Indicar amigos
+            </Button>
           </div>
         </div>
       )}
