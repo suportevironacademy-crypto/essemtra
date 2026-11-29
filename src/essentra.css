@@ -1,17 +1,30 @@
 /* ============================================================================
    ESSENTRA — Escola de Reconstrução Emocional
-   Design system extension: dark cinematic stage + crimson signal.
-   All layout classes are namespaced `essentra-*` to avoid colliding with
-   the legacy academy-* / norkut-* surfaces while they coexist.
-   Fontes carregadas via <link> no __root.tsx (imports de URL quebram o
-   lightningcss quando o Tailwind expande os @import).
+   Design system premium: preto absoluto + vermelho #C81019
+   Símbolo do leão: pétala/lotus minimalista em SVG vermelho
+   Fontes: Playfair Display (títulos), Manrope/Inter (corpo)
    ========================================================================== */
 
-/* ---- Base typography & surface ----------------------------------------- */
+/* ---------- Variáveis ESSENTRA ---------- */
+:root {
+  --es-black: #050505;
+  --es-black-2: #0f0f0f;
+  --es-surface: #141414;
+  --es-red: #c81019;
+  --es-red-hot: #e51c27;
+  --es-red-glow: #ff3b3b;
+  --es-red-deep: #65080d;
+  --es-white: #ffffff;
+  --es-gray: #b5b5b5;
+  --es-gray-dark: #8c8c8c;
+  --es-line: #1a1a1a;
+}
+
+/* ---------- Base ---------- */
 .essentra-app {
-  font-family: var(--font-sans);
-  color: var(--foreground);
-  background-color: var(--background);
+  font-family: var(--font-display);
+  color: #fff;
+  background-color: var(--es-black);
   min-height: 100dvh;
   -webkit-font-smoothing: antialiased;
 }
@@ -20,614 +33,145 @@
 .essentra-app h3,
 .essentra-app h4 {
   font-family: var(--font-display);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
 }
 .essentra-eyebrow {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--primary);
-}
-.essentra-muted { color: var(--muted-foreground); }
-.essentra-link {
-  color: var(--primary);
-  text-decoration: none;
-  transition: color .2s ease;
-}
-.essentra-link:hover { color: var(--primary-glow); }
-
-/* ---- Layout shell (sidebar + header + main) ---------------------------- */
-.essentra-layout {
-  display: grid;
-  grid-template-columns: 260px minmax(0, 1fr);
-  grid-template-rows: 72px minmax(0, 1fr);
-  min-height: 100dvh;
-}
-.essentra-sidebar {
-  grid-row: 1 / -1;
-  background: var(--sidebar);
-  border-right: 1px solid var(--sidebar-border);
-  display: flex;
-  flex-direction: column;
-  padding: 24px 16px 20px;
-  gap: 24px;
-  position: sticky;
-  top: 0;
-  height: 100dvh;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--sidebar-border) transparent;
-}
-.essentra-sidebar-brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding-inline: 8px;
-}
-.essentra-sidebar-brand svg { width: 32px; height: 32px; color: var(--primary); flex-shrink: 0; }
-.essentra-sidebar-brand span {
-  font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--foreground);
-}
-.essentra-nav { display: grid; gap: 4px; }
-.essentra-nav-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--sidebar-foreground);
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  transition: background .2s ease, color .2s ease;
-  text-align: left;
-  width: 100%;
-}
-.essentra-nav-item svg { width: 18px; height: 18px; flex-shrink: 0; opacity: .85; }
-.essentra-nav-item:hover { background: oklch(1 0 0 / 6%); color: var(--foreground); }
-.essentra-nav-item.is-active {
-  background: color-mix(in oklab, var(--primary) 18%, transparent);
-  color: var(--foreground);
-}
-.essentra-nav-item.is-active svg { color: var(--primary); opacity: 1; }
-.essentra-sidebar-footer {
-  margin-top: auto;
-  padding: 16px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, var(--primary-deep), oklch(0.14 0.02 27.5));
-  border: 1px solid oklch(1 0 0 / 6%);
-  display: grid;
-  gap: 10px;
-  text-align: center;
-}
-.essentra-sidebar-footer svg { width: 36px; height: 36px; margin: 0 auto; color: var(--primary-glow); }
-.essentra-sidebar-footer p { font-size: 11px; line-height: 1.5; color: oklch(0.92 0 0 / 85%); }
-.essentra-sidebar-footer strong { display: block; font-size: 12px; color: var(--foreground); margin-bottom: 2px; }
-
-.essentra-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 28px;
-  border-bottom: 1px solid var(--border);
-  background: color-mix(in oklab, var(--background) 92%, transparent);
-  backdrop-filter: blur(12px);
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  gap: 16px;
-}
-.essentra-search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: min(100%, 420px);
-  padding: 8px 14px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--card);
-  color: var(--muted-foreground);
-  transition: border-color .2s ease, box-shadow .2s ease;
-}
-.essentra-search:focus-within {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 22%, transparent);
-}
-.essentra-search svg { width: 16px; height: 16px; flex-shrink: 0; }
-.essentra-search input {
-  flex: 1;
-  min-width: 0;
-  background: transparent;
-  border: none;
-  outline: none;
-  color: var(--foreground);
-  font-size: 13px;
-}
-.essentra-header-actions { display: flex; align-items: center; gap: 12px; }
-.essentra-icon-btn {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 1px solid var(--border);
-  background: transparent;
-  color: var(--muted-foreground);
-  cursor: pointer;
-  transition: background .2s ease, color .2s ease, border-color .2s ease;
-}
-.essentra-icon-btn:hover { background: oklch(1 0 0 / 6%); color: var(--foreground); border-color: var(--primary); }
-.essentra-icon-btn svg { width: 18px; height: 18px; }
-.essentra-avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--primary-deep);
-  color: var(--primary-glow);
-  display: grid;
-  place-items: center;
-  font-size: 13px;
-  font-weight: 700;
-  border: 1px solid oklch(1 0 0 / 10%);
+  color: var(--es-red);
 }
 
-.essentra-main {
-  padding: 28px;
-  max-width: 1600px;
-  margin: 0 auto;
-  width: 100%;
-  min-width: 0;
-}
-
-/* ---- Hero banner ------------------------------------------------------- */
-.essentra-hero {
-  position: relative;
-  border-radius: 16px;
-  overflow: hidden;
-  min-height: 340px;
-  display: flex;
-  align-items: flex-end;
-  padding: 32px;
-  border: 1px solid oklch(1 0 0 / 6%);
-  background: var(--card);
-}
-.essentra-hero-bg {
-  position: absolute;
-  inset: 0;
-  background-size: cover;
-  background-position: center 30%;
-  filter: brightness(0.55) saturate(1.1);
-  transform: scale(1.04);
-  transition: transform 6s ease;
-}
-.essentra-hero:hover .essentra-hero-bg { transform: scale(1.08); }
-.essentra-hero-overlay {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(to top, var(--background) 0%, transparent 55%),
-    linear-gradient(90deg, color-mix(in oklab, var(--background) 90%, transparent) 0%, transparent 60%);
-}
-.essentra-hero-content {
-  position: relative;
-  max-width: 560px;
-  display: grid;
-  gap: 14px;
-}
-.essentra-hero h1 {
-  font-size: clamp(1.8rem, 3vw, 2.6rem);
-  font-weight: 700;
-  line-height: 1.1;
-  color: var(--foreground);
-}
-.essentra-hero p {
-  font-size: 14px;
-  line-height: 1.6;
-  color: oklch(0.92 0 0 / 85%);
-  max-width: 480px;
-}
-.essentra-hero-meta {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 12px;
-  color: var(--muted-foreground);
-}
-.essentra-hero-progress {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 12px;
-  color: var(--muted-foreground);
-}
-.essentra-hero-progress-bar {
-  flex: 1;
-  height: 6px;
-  border-radius: 999px;
-  background: oklch(1 0 0 / 10%);
-  overflow: hidden;
-  min-width: 120px;
-}
-.essentra-hero-progress-fill {
-  height: 100%;
-  background: var(--primary);
-  border-radius: inherit;
-  transition: width .4s ease;
-}
-.essentra-hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+/* ---------- Botões ---------- */
 .essentra-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 10px 20px;
-  border-radius: 8px;
-  font-size: 13px;
+  font-family: var(--font-display);
   font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-size: 0.875rem;
+  border-radius: 10px;
   border: none;
   cursor: pointer;
-  transition: transform .2s ease, background .2s ease, box-shadow .2s ease;
+  transition: all 0.2s ease;
 }
-.essentra-btn:active { transform: translateY(1px); }
 .essentra-btn-primary {
-  background: var(--primary);
-  color: var(--primary-foreground);
-  box-shadow: 0 6px 20px -6px color-mix(in oklab, var(--primary) 55%, transparent);
+  background: linear-gradient(135deg, var(--es-red), var(--es-red-hot));
+  color: #fff;
+  box-shadow: 0 0 20px color-mix(in oklab, var(--es-red) 50%, transparent);
 }
 .essentra-btn-primary:hover {
-  background: var(--primary-glow);
-  box-shadow: 0 10px 28px -8px color-mix(in oklab, var(--primary) 65%, transparent);
+  background: linear-gradient(135deg, var(--es-red-hot), var(--es-red));
+  box-shadow: 0 0 40px color-mix(in oklab, var(--es-red) 70%, transparent);
+  transform: translateY(-1px);
 }
 .essentra-btn-secondary {
-  background: oklch(1 0 0 / 8%);
-  color: var(--foreground);
-  border: 1px solid oklch(1 0 0 / 12%);
+  background: transparent;
+  border: 1px solid var(--es-line);
+  color: #b5b5b5;
 }
-.essentra-btn-secondary:hover { background: oklch(1 0 0 / 14%); border-color: var(--primary); }
-.essentra-btn svg { width: 16px; height: 16px; }
+.essentra-btn-secondary:hover {
+  border-color: var(--es-red);
+  color: #fff;
+}
 
-/* ---- Module rail (horizontal scroll) ----------------------------------- */
-.essentra-rail-section { margin-top: 32px; }
-.essentra-rail-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-.essentra-rail-head h2 { font-size: 20px; font-weight: 700; }
-.essentra-rail-head a { font-size: 12px; }
-.essentra-rail {
-  display: flex;
-  gap: 16px;
-  overflow-x: auto;
-  padding-bottom: 14px;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: thin;
-  scrollbar-color: var(--border) transparent;
-}
-.essentra-module-card {
-  flex: 0 0 clamp(220px, 26vw, 300px);
-  scroll-snap-align: start;
-  border-radius: 12px;
-  border: 1px solid oklch(1 0 0 / 6%);
-  background: var(--card);
-  overflow: hidden;
-  transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
-  display: grid;
-  grid-template-rows: auto 1fr;
-}
-.essentra-module-card:hover {
-  transform: translateY(-4px);
-  border-color: color-mix(in oklab, var(--primary) 50%, transparent);
-  box-shadow: 0 14px 32px -14px color-mix(in oklab, var(--primary) 40%, transparent);
-}
-.essentra-module-thumb {
-  aspect-ratio: 16 / 9;
-  background: linear-gradient(135deg, var(--primary-deep), var(--card));
-  position: relative;
-  overflow: hidden;
-}
-.essentra-module-thumb img { width: 100%; height: 100%; object-fit: cover; }
-.essentra-module-status {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  background: oklch(0 0 0 / 60%);
-  backdrop-filter: blur(6px);
-  color: var(--foreground);
-}
-.essentra-module-status.is-complete { background: var(--primary); color: var(--primary-foreground); }
-.essentra-module-body { padding: 14px; display: grid; gap: 8px; }
-.essentra-module-body h3 { font-size: 14px; font-weight: 700; line-height: 1.3; }
-.essentra-module-body p { font-size: 11px; color: var(--muted-foreground); line-height: 1.5; }
-.essentra-module-meta { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--muted-foreground); }
-.essentra-module-progress {
-  height: 4px;
-  border-radius: 999px;
-  background: oklch(1 0 0 / 8%);
-  overflow: hidden;
-}
-.essentra-module-progress-fill { height: 100%; background: var(--primary); border-radius: inherit; }
-
-/* ---- Right column panels (Journey / EVA / Live) ------------------------ */
-.essentra-grid-2 {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(280px, 320px);
-  gap: 24px;
-  margin-top: 32px;
-}
+/* ---------- Panels ---------- */
 .essentra-panel {
+  background: var(--es-surface);
+  border: 1px solid var(--es-line);
   border-radius: 14px;
-  border: 1px solid oklch(1 0 0 / 6%);
-  background: var(--card);
-  padding: 20px;
-  display: grid;
-  gap: 16px;
 }
 .essentra-panel-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 10px;
-}
-.essentra-panel-head h3 { font-size: 16px; font-weight: 700; }
-.essentra-panel-head a { font-size: 11px; }
-.essentra-stat-row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 10px 0;
-  border-bottom: 1px solid oklch(1 0 0 / 5%);
-}
-.essentra-stat-row:last-child { border-bottom: none; }
-.essentra-stat-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: color-mix(in oklab, var(--primary) 14%, transparent);
-  color: var(--primary);
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-}
-.essentra-stat-icon svg { width: 18px; height: 18px; }
-.essentra-stat-label { font-size: 12px; color: var(--muted-foreground); }
-.essentra-stat-value { font-size: 18px; font-weight: 700; font-family: var(--font-display); }
-
-/* ---- Responsive -------------------------------------------------------- */
-@media (max-width: 1023px) {
-  .essentra-layout { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-  .essentra-sidebar {
-    position: fixed;
-    inset: 0;
-    z-index: 50;
-    width: min(86vw, 340px);
-    transform: translateX(-100%);
-    transition: transform .3s ease;
-  }
-  .essentra-sidebar.is-open { transform: translateX(0); }
-  .essentra-header { padding: 0 16px; }
-  .essentra-main { padding: 20px 16px 88px; }
-  .essentra-hero { min-height: 280px; padding: 24px; }
-  .essentra-grid-2 { grid-template-columns: 1fr; }
-}
-@media (max-width: 639px) {
-  .essentra-hero { min-height: 240px; }
-  .essentra-hero h1 { font-size: 1.6rem; }
-  .essentra-module-card { flex-basis: 78vw; }
-  .essentra-btn { padding: 10px 16px; font-size: 12px; }
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--es-line);
 }
 
-/* Reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  .essentra-hero-bg,
-  .essentra-module-card,
-  .essentra-btn,
-  .essentra-nav-item,
-  .essentra-icon-btn,
-  .essentra-search,
-  .essentra-link { transition: none; animation: none; }
-  .essentra-hero:hover .essentra-hero-bg { transform: none; }
-  .essentra-module-card:hover { transform: none; }
-}
-/* ==========================================================================
-   AppShell ESSENTRA — sidebar + header + bottom nav (identidade própria).
-   Substitui a casca `academy-*` da Vyron em todas as áreas.
-   ========================================================================== */
-.es-layout {
-  display: grid;
-  grid-template-columns: 264px minmax(0, 1fr);
-  min-height: 100dvh;
-  background: var(--background);
-  color: var(--foreground);
-  font-size: 13.5px;
-}
-
-/* Sidebar */
-.es-sidebar {
-  position: sticky;
-  top: 0;
-  display: none;
-  height: 100dvh;
-  flex-direction: column;
-  gap: 22px;
-  overflow-y: auto;
-  padding: 26px 14px 18px;
-  border-right: 1px solid var(--sidebar-border);
-  background:
-    radial-gradient(120% 34% at 0% 0%, oklch(0.34 0.14 27.5 / 0.22) 0%, transparent 58%),
-    var(--sidebar);
-  scrollbar-width: thin;
-  scrollbar-color: var(--sidebar-border) transparent;
-}
-@media (min-width: 1024px) { .es-sidebar { display: flex; } }
-.es-sidebar-logo { display: block; padding: 0 8px; }
-.es-sidebar-spacer { margin-top: auto; }
-
-.es-nav { display: grid; gap: 3px; }
-.es-nav-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 10px 12px;
-  border-radius: 9px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--sidebar-foreground);
-  transition: background 0.18s ease, color 0.18s ease;
-}
-.es-nav-item svg { opacity: 0.8; }
-.es-nav-item:hover { background: oklch(1 0 0 / 0.055); color: var(--foreground); }
-.es-nav-item:hover svg { opacity: 1; }
-.es-nav-item.is-active {
-  background: linear-gradient(92deg, color-mix(in oklab, var(--primary) 88%, var(--primary-glow)), var(--primary));
-  color: var(--primary-foreground);
-  box-shadow: 0 8px 22px -10px color-mix(in oklab, var(--primary) 70%, transparent);
-}
-.es-nav-item.is-active svg { color: var(--primary-foreground); opacity: 1; }
-.es-nav-badge {
-  display: grid;
-  place-items: center;
-  min-width: 19px;
-  height: 19px;
-  border-radius: 999px;
-  padding: 0 5px;
-  font-size: 10.5px;
-  font-weight: 700;
-  background: var(--primary);
-  color: var(--primary-foreground);
-}
-.es-nav-item.is-active .es-nav-badge { background: var(--primary-foreground); color: var(--primary); }
-
-/* Header */
-.es-workspace { min-width: 0; }
-.es-header {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  padding: 14px 26px;
-  border-bottom: 1px solid var(--border);
-  background: color-mix(in oklab, var(--background) 88%, transparent);
-  backdrop-filter: blur(14px);
-}
-.es-mobile-brand { min-width: 0; }
-.es-search {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: 9px;
-  max-width: 560px;
-  padding: 9px 16px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--card);
-  color: var(--muted-foreground);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-.es-search:focus-within {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 20%, transparent);
-}
-.es-search input {
-  min-width: 0;
-  flex: 1;
-  background: transparent;
-  border: none;
-  outline: none;
-  font-size: 13px;
-  color: var(--foreground);
-}
-.es-search input::placeholder { color: var(--muted-foreground); }
-.es-header-actions { display: flex; align-items: center; gap: 12px; margin-left: auto; }
-.es-avatar {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: color-mix(in oklab, var(--primary) 22%, var(--card));
-  border: 1px solid color-mix(in oklab, var(--primary) 45%, transparent);
-  color: var(--primary-glow);
-  font-size: 13px;
-  font-weight: 700;
-}
-.es-menu-pop {
-  position: absolute;
-  right: 0;
-  top: 48px;
-  z-index: 40;
-  width: 220px;
-  padding: 6px;
-  border: 1px solid var(--border);
+/* ---------- Player ---------- */
+.essentra-player-wrap {
+  background: var(--es-black);
   border-radius: 14px;
-  background: var(--card);
-  box-shadow: 0 24px 60px -18px oklch(0 0 0 / 0.7);
+  overflow: hidden;
+  border: 1px solid var(--es-line);
 }
-.es-menu-item { display: block; border-radius: 9px; padding: 9px 12px; font-size: 13px; color: var(--foreground); }
-.es-menu-item:hover { background: oklch(1 0 0 / 0.06); }
-
-/* Página */
-.es-page { width: 100%; max-width: 1600px; margin-inline: auto; }
-
-/* Bottom nav (mobile) */
-.es-bottom-nav {
-  position: fixed;
-  inset-inline: 0;
-  bottom: 0;
-  z-index: 40;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  min-height: 64px;
-  border-top: 1px solid var(--border);
-  background: color-mix(in oklab, var(--background) 94%, transparent);
-  backdrop-filter: blur(14px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+.essentra-player-controls {
+  background: linear-gradient(to top, color-mix(in oklab, var(--es-black) 95%, transparent), var(--es-black));
 }
-@media (min-width: 1024px) { .es-bottom-nav { display: none; } }
-.es-bottom-item {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
+.essentra-player-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: none;
+  color: #fff;
+  border-radius: 8px;
+  width: 36px;
+  height: 36px;
+  cursor: pointer;
+}
+.essentra-player-btn:hover {
+  background: color-mix(in oklab, var(--es-red) 40%, transparent);
+  color: var(--es-red-hot);
+}
+
+/* ---------- Progress ---------- */
+.essentra-progress-track {
+  height: 6px;
+  background: var(--es-line);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.essentra-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--es-red), var(--es-red-hot));
+  border-radius: 3px;
+}
+
+/* ---------- Status badges ---------- */
+.essentra-badge {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 3px;
-  padding: 9px 4px;
-  font-size: 10px;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
   font-weight: 600;
-  color: var(--muted-foreground);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
 }
-.es-bottom-item.is-active { color: var(--primary-glow); }
-.es-drawer { background: var(--sidebar); }
-.es-drawer .es-nav-item.is-active { color: var(--primary-foreground); }
+.essentra-badge-completed {
+  background: color-mix(in oklab, var(--es-red) 15%, transparent);
+  color: var(--es-red-hot);
+  border: 1px solid color-mix(in oklab, var(--es-red) 30%, transparent);
+}
+.essentra-badge-pending {
+  background: transparent;
+  color: var(--es-gray-dark);
+  border: 1px solid var(--es-line);
+}
+.essentra-badge-active {
+  background: color-mix(in oklab, var(--es-red) 20%, transparent);
+  color: #fff;
+  border: 1px solid var(--es-red);
+}
 
-/* Ajustes mobile */
-@media (max-width: 1023px) {
-  .es-header { padding: 12px 16px; }
-  .es-search { display: none; }
-  .es-workspace { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+/* ---------- Lion symbol (SVG fallback) ---------- */
+.essentra-lion-mark {
+  width: 40px;
+  height: 40px;
 }
-@media (min-width: 1024px) {
-  .es-mobile-brand { display: none; }
+
+/* ---------- Utility ---------- */
+.essentra-text-gradient {
+  background: linear-gradient(135deg, #fff, color-mix(in oklab, var(--es-red) 40%, #fff));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
+
+/* ---------- Mobile ---------- */
 @media (max-width: 639px) {
-  .es-header { gap: 10px; }
-  .es-header-actions { gap: 6px; }
+  .essentra-eyebrow { font-size: 0.7rem; }
 }
